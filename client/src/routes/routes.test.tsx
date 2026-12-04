@@ -2,16 +2,31 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as authApi from '../api/auth';
+import * as categoriesApi from '../api/categories';
+import * as healthApi from '../api/health';
+import * as transactionsApi from '../api/transactions';
 import { NAV_ITEMS } from '../lib/constants';
 import { apiError, renderApp, TEST_SESSION } from '../test/utils';
 
 vi.mock('../api/auth');
+vi.mock('../api/categories');
+vi.mock('../api/health');
+vi.mock('../api/transactions');
 const mocked = vi.mocked(authApi);
 
 beforeEach(() => {
   vi.resetAllMocks();
   mocked.restoreSession.mockRejectedValue(apiError(401, 'REFRESH_INVALID'));
   mocked.me.mockResolvedValue(TEST_SESSION.user);
+  // Pages that load data get empty-but-valid responses (no real network in unit tests).
+  vi.mocked(categoriesApi.listCategories).mockResolvedValue([]);
+  vi.mocked(categoriesApi.getPalette).mockResolvedValue({ colors: [] });
+  vi.mocked(healthApi.getHealth).mockResolvedValue({ api: 'ok', db: 'ok', today: '2026-11-11' });
+  vi.mocked(transactionsApi.listTransactions).mockResolvedValue({
+    data: [],
+    meta: { total: 0, page: 1, limit: 25 },
+    sums: { income: 0, expenses: 0 },
+  });
 });
 
 describe('ProtectedRoute', () => {

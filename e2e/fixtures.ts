@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
 
 export const API = 'http://127.0.0.1:4100/api/v1';
 export const PASSWORD = 'password123';
@@ -33,4 +33,43 @@ export async function loginViaUi(page: Page, email: string, password = PASSWORD)
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+}
+
+/** Register through the API (fast) and return what's needed to seed data + sign in via the UI. */
+export async function apiRegister(request: APIRequestContext) {
+  const email = uniqueEmail('data');
+  const res = await request.post(`${API}/auth/register`, {
+    data: { name: 'Data User', email, password: PASSWORD },
+  });
+  const body = (await res.json()) as { accessToken: string };
+  const headers = { Authorization: `Bearer ${body.accessToken}` };
+  const cats = (await (await request.get(`${API}/categories`, { headers })).json()) as {
+    data: { id: string; name: string }[];
+  };
+  const category = Object.fromEntries(cats.data.map((c) => [c.name, c.id])) as Record<
+    string,
+    string
+  >;
+  const add = async (t: {
+    type?: 'INCOME' | 'EXPENSE';
+    title: string;
+    amount: number;
+    category: string;
+    txnDate: string;
+    note?: string;
+  }) => {
+    const r = await request.post(`${API}/transactions`, {
+      headers,
+      data: {
+        type: t.type ?? 'EXPENSE',
+        title: t.title,
+        amount: t.amount,
+        categoryId: category[t.category],
+        txnDate: t.txnDate,
+        note: t.note,
+      },
+    });
+    if (r.status() !== 201) throw new Error(`seed txn failed: ${r.status()} ${await r.text()}`);
+  };
+  return { email, headers, category, add };
 }
