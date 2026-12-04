@@ -18,7 +18,7 @@ async function tabTo(page: Page, name: RegExp, max = 40) {
 // TC-NF-04: keyboard-only Add Transaction flow (Tab / Enter / Esc), 375×812.
 test.use({ viewport: { width: 375, height: 812 } });
 
-test('keyboard-only: skip link → Add Transaction → fill → save; Esc closes and restores focus', async ({
+test('TC-NF-04 keyboard-only: skip link → Add Transaction → fill → save; Esc closes and restores focus', async ({
   page,
   request,
 }) => {

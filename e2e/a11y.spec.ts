@@ -6,7 +6,7 @@ for (const viewport of [
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'mobile', width: 375, height: 812 },
 ]) {
-  test.describe(`axe @ ${viewport.name}`, () => {
+  test.describe(`TC-NF-05 axe @ ${viewport.name}`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height } });
 
     test('Login and Register', async ({ page }) => {

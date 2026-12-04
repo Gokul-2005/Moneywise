@@ -9,13 +9,11 @@ async function openSettings(page: Page) {
   await page.goto('/settings');
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
 }
-const txnCount = async (page: Page) => {
+/** Waits for the list to settle (the header says "0 transactions" while loading), then asserts the count. */
+const expectTxnCount = async (page: Page, text: string) => {
   await page.goto('/transactions');
   await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
-  return page
-    .getByText(/^\d+ transactions?$/)
-    .first()
-    .textContent();
+  await expect(page.getByText(/^\d+ transactions?$/).first()).toHaveText(text);
 };
 
 test.describe('settings', () => {
@@ -61,7 +59,7 @@ test.describe('settings', () => {
     await page.getByLabel(/type delete/i).fill('DELETE');
     await page.getByRole('button', { name: 'Delete everything' }).click();
     await expect(page.getByText(/Finance data cleared/)).toBeVisible();
-    expect(await txnCount(page)).toBe('0 transactions');
+    await expectTxnCount(page, '0 transactions');
 
     await openSettings(page);
     await page
@@ -69,7 +67,7 @@ test.describe('settings', () => {
       .setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: file });
     await page.getByRole('dialog').getByRole('button', { name: 'Restore' }).click();
     await expect(page.getByText('Backup restored: 39 transactions')).toBeVisible();
-    expect(await txnCount(page)).toBe('39 transactions');
+    await expectTxnCount(page, '39 transactions');
   });
 
   test('TC-SET-03 a corrupted file shows an error and changes nothing', async ({
@@ -85,7 +83,7 @@ test.describe('settings', () => {
     });
     await page.getByRole('dialog').getByRole('button', { name: 'Restore' }).click();
     await expect(page.getByRole('alert')).toContainText('Nothing was changed');
-    expect(await txnCount(page)).toBe('39 transactions');
+    await expectTxnCount(page, '39 transactions');
   });
 
   test('TC-SET-04 a prototype (v2) backup is restored and mapped', async ({ page, request }) => {
@@ -96,7 +94,7 @@ test.describe('settings', () => {
       .setInputFiles({ name: 'prototype.json', mimeType: 'application/json', buffer: PROTOTYPE });
     await page.getByRole('dialog').getByRole('button', { name: 'Restore' }).click();
     await expect(page.getByText('Backup restored: 38 transactions')).toBeVisible();
-    expect(await txnCount(page)).toBe('38 transactions');
+    await expectTxnCount(page, '38 transactions');
     await page.goto('/bills');
     await expect(page.getByText('Airtel Wifi Bill')).toBeVisible();
     await expect(page.getByText('Subscriptions').first()).toBeVisible();
@@ -116,7 +114,7 @@ test.describe('settings', () => {
     await page.getByLabel(/type delete/i).fill('DELETE');
     await confirm.click();
     await expect(page.getByText(/Finance data cleared/)).toBeVisible();
-    expect(await txnCount(page)).toBe('0 transactions');
+    await expectTxnCount(page, '0 transactions');
     await page.goto('/categories');
     await expect(page.getByText('Groceries').first()).toBeVisible();
   });
@@ -133,7 +131,7 @@ test.describe('settings', () => {
     await page.getByLabel(/type reset/i).fill('RESET');
     await page.getByRole('dialog').getByRole('button', { name: 'Reset to demo' }).click();
     await expect(page.getByText('Demo data loaded')).toBeVisible();
-    expect(await txnCount(page)).toBe('39 transactions');
+    await expectTxnCount(page, '39 transactions');
   });
 
   test('TC-SET-07 System Health shows API and database as Healthy', async ({ page, request }) => {

@@ -8,7 +8,7 @@ const VIEWPORTS = [
 ] as const;
 
 for (const vp of VIEWPORTS) {
-  test.describe(`layout @ ${vp.name}px`, () => {
+  test.describe(`TC-NF-03 layout @ ${vp.name}px`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
     // TC-NF-03: no horizontal scroll on any page (also with a dialog open at 375).
@@ -43,7 +43,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-test.describe('mobile dialogs and lists', () => {
+test.describe('TC-NF-03 mobile dialogs and lists', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
   test('dialogs fit the screen and transaction rows stay inside it', async ({ page, request }) => {
