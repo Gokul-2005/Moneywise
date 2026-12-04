@@ -4,10 +4,56 @@
 |---|---|---|---|
 | 1 Foundation & Auth | done | 12/12 sprint IDs (115 unit/API + 11 e2e) | See below |
 | 2 Categories & Transactions | done | 23/23 sprint IDs + seed check (204 unit/API + 29 e2e) | See below |
-| 3 Budget & Dashboard | not started | – | |
+| 3 Budget & Dashboard | done | 15/15 sprint IDs (132 server + 87 client + 44 shared + 34 e2e) | See below |
 | 4 Bills & Goals | not started | – | |
 | 5 Settings, Responsive, A11y | not started | – | |
 | 6 Hardening & Deploy | not started | – | |
+
+## Sprint 3 — Budget & Dashboard
+
+### Built
+- **shared**: Zod `budget` (`budgetsQuerySchema`, `createBudgetSchema`, `updateBudgetSchema`, `copyBudgetSchema`) and `dashboard` schemas plus the response DTOs. The same schemas validate the Add Budget form and the server routes.
+- **server — budgets** (`modules/budgets`): pure functions `budgetStatus` (R5, integer comparisons so 80% and 100% are exact), `budgetSummary` (R6, `unspent` and `overspent` separately, no netted "left"), `buildInsights` (R7: one DANGER per OVER envelope, one INFO "… Most left in rupees: …" over every under-limit envelope, praise only when nothing is over) and `usedPct`. DB layer: `getBudgets` (spend `groupBy` for the month range `[first, next first)`, `isCurrentMonth` from `today()`, unbudgeted EXPENSE categories), create (EXPENSE only → 422 `CATEGORY_TYPE_MISMATCH`, duplicate → 409 `DUPLICATE`, foreign category → 404), update, delete, and `POST /budgets/copy` in one `prisma.$transaction` (never overwrites). Envelopes are ordered by `usedPct` desc. Rupees↔paise only in `dto.ts` / controller.
+- **server — dashboard** (`modules/dashboard`): `GET /dashboard/summary?month=` runs 8 independent queries in one `Promise.all`. All-time totals + savings rate (R1, R2), `monthTotals` and the budget card from the SAME `month` (R3, D3), 6-month overview ending at the selected month (zero-filled), expense/income breakdown with top 6 + "Others" and percentages that always sum to 100.0 (R13, D8), 10 recent transactions. `goals` / `bills` are placeholders until Sprint 4 (`// TODO(Sprint 4)` + `it.todo` tests).
+- **client**: `MonthPicker` (chip only from the server's `isCurrentMonth`), `ProgressBar`, `lib/months.ts`. Budget page (month nav, Add Budget, Copy last month, summary card with Unspent AND Overspent, insights card, envelope cards with edit/delete + ConfirmDialog, "Categories without a budget" chips that open Add Budget preselected). Dashboard page (4 stat cards, budget card, Recharts Monthly Overview with an sr-only data table, expense/income breakdown bars in category colour + Others, recent 10, goals and bills summary cards with empty states). Both pages keep their `<h1>` while loading or on error.
+
+### Results (run 2026-12-04, `APP_TODAY=2026-11-11`)
+| Check | Result |
+|---|---|
+| `npm run lint` / `typecheck` / `guardrails` / client `build` | pass |
+| `npm test` | pass — shared 44, server 132 (+2 todo for Sprint 4), client 87 |
+| `npx playwright test` (Chromium) | pass — 34/34 (29 earlier + 5 new in `e2e/dashboard.spec.ts`) |
+| TC-BUD-01…09, TC-DASH-01…06 | all have tests; all pass (TC-DASH-04 is asserted in the client component test and the e2e) |
+| Reference figures through the API (`budgets.test.ts`, `dashboard.test.ts`) | Sep budget ₹10,500 / ₹7,974 / 75.9%; envelopes 4,216/3,000 141% OVER · 2,483/3,000 83% NEAR · 1,100/3,000 37% · 175/1,500 12%; unspent ₹3,742 / overspent ₹1,216; DANGER "Food Orders is over by ₹1,216"; INFO most left Entertainment ₹1,900; no praise; totals 75,886 / 1,20,481 / 44,595 / 63.0% / 39 / 19; Sep net 14,286, Oct net 61,600, Nov 0/0; breakdown 44.8 / 16.5 / 14.9 / 9.5 / 5.6 / 4.3 + Others 1,955 (4.4) = 100.0 |
+| Pages vs `reference-screens/01` and `07` | compared by screenshot with the reference data at Sep 2026 (same layout; shows Unspent ₹3,742 and Overspent ₹1,216 instead of "Remaining"/"Left") |
+
+Coverage (lines, `npm run coverage`): server 95.9% (budgets and dashboard services 100%), shared 98.8%, client 90.8%; no thresholds enforced.
+
+Matrix coverage so far: **50 of 78** IDs have a test (12 + 23 + 15), all passing. Not yet covered: TC-BILL, TC-GOAL, Sprint 5–6 IDs. Defects D2, D3, D5, D6, D8, D9 now have regression tests.
+
+### Bugs found while building (fixed)
+- Month navigation started from the last *loaded* month, so two quick clicks on ‹ both moved back one month. Navigation now starts from the selected month, and the "Current month" chip is hidden until data for that month has arrived.
+- `scripts/guardrails.sh` flagged `new Date(...)` in `dashboard/service.ts`; `monthsEndingAt` now uses integer month arithmetic.
+- TanStack Query passes extra args to `mutationFn`; `createBudget` is wrapped (same issue as Sprint 2 delete hooks).
+- Earlier route/auth component tests relied on the placeholder Dashboard; they now mock the dashboard API.
+
+### Decisions
+**Confirmed by the user (2026-12-04):**
+1. **INFO insight wording** follows docs/02 R7 exactly, with no trailing period: "₹3,742 unspent across 3 categories. Most left in rupees: Entertainment (₹1,900)". (I had first copied the docs/04 example, which adds a period; changed.) Singular "1 category" when n = 1 is my addition.
+2. **Praise wording** follows R7 ("Great discipline…"), shown only when no envelope is over and at least one exists: "Great discipline — N% of your budget is unspent. Keep it up!"
+3. **Monthly Overview** is the 6 months *ending at the selected month* (Sep 2026 shows Apr–Sep; the default Nov view shows Jun–Nov).
+4. **`POST /budgets/copy`** returns 200 `{created: n}`; it also rejects `fromMonth == toMonth` with 422.
+
+**Still open — docs silent, my choice (please confirm):**
+5. **Screenshot vs docs:** the prototype screenshots show "Remaining"/"Left", a different insight copy and "17 categories"; docs/02, 05 and 07 win (Unspent + Overspent, R7 text, 19 categories).
+6. **Percent display:** API `usedPct` has one decimal (140.5); bars and "% used" show whole numbers (141%); the dashboard line reads "76% of budget used".
+7. **Envelope order** is `usedPct` descending (matches the screenshot), ties by name. Unbudgeted categories are alphabetical.
+8. **Dashboard month default:** the client sends no `month` until the user navigates, so "today" always comes from the server (`APP_TODAY` in tests).
+9. "Others" bar colour is slate (#94A3B8); any rounding drift in percentages is assigned to the largest row.
+
+### Open questions
+- Sprint 3 decisions 5–9 above, plus the still-unconfirmed Sprint 1 decisions 3–7 and 9–11 and Sprint 2 decisions 4–10.
+- Sprint 4 must replace the dashboard's `goals` / `bills` placeholders (and the two `it.todo` tests in `dashboard.test.ts`).
 
 ## Sprint 2 — Categories & Transactions
 
