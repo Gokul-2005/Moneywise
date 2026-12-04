@@ -27,7 +27,7 @@ function History({ id }: { id: string }) {
   if (isLoading) return <p className="text-text-body">Loading…</p>;
   if (isError || !data) {
     return (
-      <p role="alert" className="text-expense">
+      <p role="alert" className="text-expense-text">
         Could not load payment history.
       </p>
     );

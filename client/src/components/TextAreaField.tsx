@@ -30,7 +30,7 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, Props>(function Tex
         {...props}
       />
       {error && (
-        <p id={errorId} className="mt-1.5 text-sm text-expense">
+        <p id={errorId} className="mt-1.5 text-sm text-expense-text">
           {error}
         </p>
       )}

@@ -31,7 +31,7 @@ function History({ goal }: { goal: GoalDto }) {
   if (isLoading) return <p className="text-text-body">Loading…</p>;
   if (isError || !data) {
     return (
-      <p role="alert" className="text-expense">
+      <p role="alert" className="text-expense-text">
         Could not load contributions.
       </p>
     );
@@ -58,7 +58,7 @@ function History({ goal }: { goal: GoalDto }) {
           </span>
           <span className="flex items-center gap-2">
             <span
-              className={`font-semibold tabular-nums ${c.amount < 0 ? 'text-expense' : 'text-income-text'}`}
+              className={`font-semibold tabular-nums ${c.amount < 0 ? 'text-expense-text' : 'text-income-text'}`}
             >
               {formatRupees(c.amount)}
             </span>

@@ -10,11 +10,11 @@ interface Props {
 export function PageHeader({ title, subtitle, action }: Props) {
   return (
     <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-      <div>
+      <div className="min-w-0">
         <h1 className="text-page-title text-text-heading">{title}</h1>
         {subtitle && <p className="mt-1 text-text-body">{subtitle}</p>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="min-w-0 max-w-full">{action}</div>}
     </header>
   );
 }

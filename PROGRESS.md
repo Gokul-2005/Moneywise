@@ -6,8 +6,46 @@
 | 2 Categories & Transactions | done | 23/23 sprint IDs + seed check (204 unit/API + 29 e2e) | See below |
 | 3 Budget & Dashboard | done | 15/15 sprint IDs (132 server + 87 client + 44 shared + 34 e2e) | See below |
 | 4 Bills & Goals | done | 14/14 sprint IDs (174 server + 99 client + 44 shared + 36 e2e) | See below |
-| 5 Settings, Responsive, A11y | not started | – | |
+| 5 Settings, Responsive, A11y | done | 11/11 sprint IDs (196 server + 108 client + 44 shared + 58 e2e) | See below |
 | 6 Hardening & Deploy | not started | – | |
+
+## Sprint 5 — Settings, Responsive UI, Accessibility
+
+### Built
+- **shared**: `backup.ts` — `backupSchema` (v3, rupees) with cross-reference checks (unknown/duplicate ids, txn type vs category type, budgets need an expense category, one payment per bill cycle, …), plus `confirmDeleteSchema` / `confirmResetSchema`.
+- **server — `modules/settings/`**: `GET /settings/backup` (attachment, v3), `POST /settings/restore` (own 20 MB JSON parser; unreadable JSON → 422; v3 or prototype v2 → Zod → ONE `$transaction`: wipe + re-insert with fresh UUIDs), `DELETE /settings/finance-data` (`DELETE`), `POST /settings/reset-demo` (`RESET`; reference dataset for the *current* user via the new `insertReferenceData`, shared with `db:seed:reference`). `prototypeAdapter.ts` maps the real prototype export (mapping table in docs/04). Anonymised fixture: `server/src/modules/settings/__fixtures__/prototype-v2.json` (copy in `e2e/fixtures-data/`).
+- **client**: Settings page = Data Backup & Restore (export, file picker → confirm dialog → restore, failure shows reason + "Nothing was changed"), Danger Zone (`TypedConfirmDialog`, confirm disabled until the exact word), System Health (polls `/health` every 30 s + Refresh; words Healthy / Down), Account (Change Password modal, Sign Out). Every bulk change invalidates all cached queries except auth/health.
+- **a11y / responsive**: `text-expense-text` (#B91C1C) for red text (the old red was 4.1:1 on tinted backgrounds); bill/goal button accessible names now contain their visible text; skip link + focusable `<main>`; dashboard's sr-only chart table wrapped in an sr-only div (table layout ignores `sr-only` and caused 375 px horizontal scroll); `PageHeader` actions can wrap. Modal focus trap / Esc / focus return and global focus rings already existed and are now covered by e2e.
+
+### Results (run 2026-12-05, `APP_TODAY=2026-11-11`)
+| Check | Result |
+|---|---|
+| `npm run lint` / `typecheck` / `guardrails` / client `build` | pass |
+| `npm test` | pass — shared 44, server 196, client 108 |
+| `npm run test:e2e` | pass — 58 (36 earlier + settings 8, a11y 6, responsive 7, keyboard 1 added) |
+| TC-SET-01…08 | api + e2e for every ID (TC-SET-07/08 server tests are the existing health / `PUT /auth/password` tests, now tagged) |
+| TC-NF-03 (375 px, no horizontal scroll) | all 7 pages at 375 / 768 / 1440 + dialog at 375 |
+| TC-NF-04 (keyboard-only Add Transaction) | skip link → Tab → Enter → type → trapped Tab → Enter; Esc returns focus to the trigger |
+| TC-NF-05 (axe, WCAG 2 A/AA, serious+critical) | Login, Register, 7 app pages and 7 dialogs, desktop and mobile: 0 violations |
+| TC-SEC-01 for settings | restore / clear / reset never touch another user's data; all routes 401 without a token |
+| Reset-demo for a non-demo user | 19 categories, 39 transactions, income ₹1,20,481, expenses ₹44,595 (docs/02) |
+| Real prototype file restored | 38 transactions, income ₹58,881, expenses ₹44,595; Airtel Wifi due 2026-10-20 |
+
+### Decisions (please confirm)
+1. **Paid prototype bills**: due date advances one cycle, but no BillPayment/expense is created (the export has no matching transaction; inventing one would add ₹1,983 of expenses). docs/04 updated.
+2. Prototype transactions have only `note`: it becomes the **title** (note left empty); fallback is the category name.
+3. v3 restore replaces categories as well; ids in the file are only used to link rows (fresh UUIDs). Prototype restores additionally top up any missing default category.
+4. Unreadable/oversized restore bodies are **422 `INVALID_BACKUP`** (not the global 400) so the UI has one failure path; the restore route has its own 20 MB limit.
+5. Reset-demo keeps the account (email/password/sessions) and loads the demo *data* into it.
+6. Change Password keeps the current session and revokes all others (existing Sprint 1 behaviour, which TC-SET-08 relies on).
+7. `new Date()` guardrail: added `parseInstant` to `clock.ts`; backup `exportedAt` uses `nowInstant()`.
+
+### Housekeeping
+- A copy of your **real** prototype export sits untracked in the repo root (`moneywise-backup-2026-12-04.json`). I did not commit it and added `/moneywise-backup-*.json` to `.gitignore`; delete it when you like.
+
+### Open questions
+- Category reassign dialog + endpoint (deferred from Sprint 2) is still not built; it is not in the Sprint 5 scope list. Do you want it now or in Sprint 6?
+- Sprint 2–4 decisions still unconfirmed, as listed in those sections.
 
 ## Sprint 4 — Bills & Goals
 

@@ -95,7 +95,9 @@ describe('Goals page', () => {
     ]);
     goals.removeContribution.mockResolvedValue(goal());
     renderApp('/goals');
-    await user.click(await screen.findByRole('button', { name: 'History for Bike Down Payment' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'History (1) for Bike Down Payment' }),
+    );
     const dialog = await screen.findByRole('dialog', { name: /contributions/ });
     expect(await within(dialog).findByText('Bonus')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: /Remove contribution/ }));

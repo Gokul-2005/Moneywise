@@ -9,7 +9,7 @@ export const BILL_STATUS: Record<
   OVERDUE: {
     label: 'Overdue',
     badge: 'border-red-200 bg-red-50 text-red-700',
-    text: 'text-expense',
+    text: 'text-expense-text',
     icon: AlertTriangle,
   },
   DUE_SOON: {

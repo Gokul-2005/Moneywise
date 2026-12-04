@@ -217,7 +217,7 @@ function BillCard({
       </div>
       <div className="mt-4 flex items-center justify-between gap-2">
         {bill.isActive ? (
-          <Button onClick={onPay} aria-label={`Mark ${bill.name} as paid`}>
+          <Button onClick={onPay} aria-label={`Mark as Paid: ${bill.name}`}>
             Mark as Paid
           </Button>
         ) : (
@@ -308,7 +308,7 @@ function BillMenu({
           <button
             type="button"
             role="menuitem"
-            className={`${item} text-expense`}
+            className={`${item} text-expense-text`}
             onClick={choose(onDelete)}
           >
             <Trash2 size={14} aria-hidden="true" /> Delete

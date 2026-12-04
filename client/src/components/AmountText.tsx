@@ -15,7 +15,7 @@ export function AmountText({ amount, type = 'NEUTRAL', className = '' }: Props) 
     type === 'INCOME'
       ? 'text-income-text'
       : type === 'EXPENSE'
-        ? 'text-expense'
+        ? 'text-expense-text'
         : 'text-text-heading';
   const sign = type === 'INCOME' ? '+' : type === 'EXPENSE' ? '-' : amount < 0 ? '-' : '';
   return (

@@ -103,7 +103,7 @@ export function CategoriesPage() {
         </div>
 
         {isError ? (
-          <p role="alert" className="text-expense">
+          <p role="alert" className="text-expense-text">
             Could not load categories.
           </p>
         ) : isLoading ? (
@@ -149,7 +149,7 @@ export function CategoriesPage() {
                   type="button"
                   aria-label={`Delete ${c.name}`}
                   onClick={() => askDelete(c)}
-                  className="rounded-control p-2 text-expense hover:bg-expense/10"
+                  className="rounded-control p-2 text-expense-text hover:bg-expense/10"
                 >
                   <Trash2 size={16} aria-hidden="true" />
                 </button>

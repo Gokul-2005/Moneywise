@@ -61,7 +61,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 aria-hidden="true"
               />
             ) : (
-              <XCircle size={18} className="mt-0.5 shrink-0 text-expense" aria-hidden="true" />
+              <XCircle size={18} className="mt-0.5 shrink-0 text-expense-text" aria-hidden="true" />
             )}
             <p className="flex-1 text-text-heading">{t.message}</p>
             <button

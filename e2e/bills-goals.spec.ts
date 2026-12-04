@@ -28,7 +28,7 @@ test.describe('bills', () => {
     await expect(page.getByText('Overdue by 25 days')).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Overdue (1)' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Mark Airtel Wifi Bill as paid' }).click();
+    await page.getByRole('button', { name: 'Mark as Paid: Airtel Wifi Bill' }).click();
     const dialog = page.getByRole('dialog', { name: 'Mark as Paid' });
     await expect(dialog.getByLabel('Paid on')).toHaveValue('2026-11-11');
     await dialog.getByRole('button', { name: 'Confirm payment' }).click();

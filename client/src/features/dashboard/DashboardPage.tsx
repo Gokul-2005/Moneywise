@@ -198,7 +198,11 @@ function BudgetWidget({ data }: { data: DashboardSummaryDto }) {
             <Mini label="Budgeted" value={formatRupees(summary.budgeted)} />
             <Mini label="Spent" value={formatRupees(summary.spent)} />
             <Mini label="Unspent" value={formatRupees(summary.unspent)} tone="text-income-text" />
-            <Mini label="Overspent" value={formatRupees(summary.overspent)} tone="text-expense" />
+            <Mini
+              label="Overspent"
+              value={formatRupees(summary.overspent)}
+              tone="text-expense-text"
+            />
           </div>
           <div className="mt-4">
             <ProgressBar
@@ -272,27 +276,30 @@ function OverviewWidget({ rows }: { rows: MonthlyOverviewDto[] }) {
         </ResponsiveContainer>
       </div>
       {/* The chart is decorative for assistive tech; this table carries the same numbers. */}
-      <table className="sr-only">
-        <caption>Income, expenses and net for the last six months</caption>
-        <thead>
-          <tr>
-            <th scope="col">Month</th>
-            <th scope="col">Income</th>
-            <th scope="col">Expenses</th>
-            <th scope="col">Net</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.month}>
-              <th scope="row">{formatMonthLabel(r.month)}</th>
-              <td>{formatRupees(r.income)}</td>
-              <td>{formatRupees(r.expenses)}</td>
-              <td>{formatRupees(r.net)}</td>
+      {/* sr-only on a <table> is ignored (table layout), so the wrapper must carry it. */}
+      <div className="sr-only">
+        <table>
+          <caption>Income, expenses and net for the last six months</caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">Income</th>
+              <th scope="col">Expenses</th>
+              <th scope="col">Net</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.month}>
+                <th scope="row">{formatMonthLabel(r.month)}</th>
+                <td>{formatRupees(r.income)}</td>
+                <td>{formatRupees(r.expenses)}</td>
+                <td>{formatRupees(r.net)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Card>
   );
 }
@@ -447,7 +454,7 @@ function BillsWidget({ bills }: { bills: DashboardSummaryDto['bills'] }) {
         <Mini
           label="Overdue"
           value={String(bills.overdueCount)}
-          tone={bills.overdueCount > 0 ? 'text-expense' : 'text-text-heading'}
+          tone={bills.overdueCount > 0 ? 'text-expense-text' : 'text-text-heading'}
         />
       </div>
     </Card>

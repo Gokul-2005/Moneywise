@@ -39,3 +39,8 @@ export function nowInstant(): Date {
 export function addDaysToInstant(days: number, from: Date = nowInstant()): Date {
   return new Date(from.getTime() + days * 24 * 60 * 60 * 1000);
 }
+
+/** An ISO-8601 instant from outside (e.g. a backup file's `completedAt`) as a Date. */
+export function parseInstant(iso: string): Date {
+  return new Date(iso);
+}

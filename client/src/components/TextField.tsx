@@ -43,7 +43,7 @@ export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
         />
       </div>
       {error && (
-        <p id={errorId} className="mt-1.5 text-sm text-expense">
+        <p id={errorId} className="mt-1.5 text-sm text-expense-text">
           {error}
         </p>
       )}

@@ -34,7 +34,7 @@ export const SelectField = forwardRef<HTMLSelectElement, Props>(function SelectF
         {children}
       </select>
       {error && (
-        <p id={errorId} className="mt-1.5 text-sm text-expense">
+        <p id={errorId} className="mt-1.5 text-sm text-expense-text">
           {error}
         </p>
       )}

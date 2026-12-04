@@ -227,7 +227,7 @@ export function TransactionsPage() {
       <Card>
         <h2 className="mb-2 text-card-title">All Transactions</h2>
         {isError ? (
-          <p role="alert" className="py-6 text-expense">
+          <p role="alert" className="py-6 text-expense-text">
             Could not load transactions.
           </p>
         ) : isLoading ? (

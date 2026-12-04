@@ -86,7 +86,7 @@ function BillForm({ onClose, bill, today }: Props) {
       {formError && (
         <div
           role="alert"
-          className="rounded-control border border-expense/30 bg-expense/5 px-3 py-2.5 text-sm text-expense"
+          className="rounded-control border border-expense/30 bg-expense/5 px-3 py-2.5 text-sm text-expense-text"
         >
           {formError}
         </div>

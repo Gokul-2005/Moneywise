@@ -11,6 +11,8 @@ export default {
         // Darker income green for TEXT: #16A34A is only 3.3:1 on white (docs/05 asks for 4.5:1).
         'income-text': '#15803D',
         expense: '#DC2626',
+        // Darker red for TEXT on tinted backgrounds (#DC2626 on #FCE9E9 is only 4.1:1).
+        'expense-text': '#B91C1C',
         warning: '#F59E0B',
         info: '#3B82F6',
         text: { heading: '#0F172A', body: '#475569', muted: '#94A3B8' },

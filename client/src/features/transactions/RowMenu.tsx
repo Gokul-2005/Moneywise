@@ -70,7 +70,7 @@ export function RowMenu({ label, onEdit, onDelete }: Props) {
           <button
             type="button"
             role="menuitem"
-            className={`${item} text-expense`}
+            className={`${item} text-expense-text`}
             onClick={choose(onDelete)}
           >
             <Trash2 size={14} aria-hidden="true" /> Delete

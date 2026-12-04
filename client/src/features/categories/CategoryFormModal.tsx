@@ -110,7 +110,7 @@ function CategoryForm({ onClose, category, defaultType = 'EXPENSE' }: Omit<Props
       {formError && (
         <div
           role="alert"
-          className="rounded-control border border-expense/30 bg-expense/5 px-3 py-2.5 text-sm text-expense"
+          className="rounded-control border border-expense/30 bg-expense/5 px-3 py-2.5 text-sm text-expense-text"
         >
           {formError}
         </div>
@@ -157,7 +157,7 @@ function CategoryForm({ onClose, category, defaultType = 'EXPENSE' }: Omit<Props
           Faded colours with a dot are already used by another category.
         </p>
         {errors.color?.message && (
-          <p className="mt-1.5 text-sm text-expense">{errors.color.message}</p>
+          <p className="mt-1.5 text-sm text-expense-text">{errors.color.message}</p>
         )}
       </fieldset>
 

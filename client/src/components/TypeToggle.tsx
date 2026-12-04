@@ -26,7 +26,7 @@ export function TypeToggle({ value, onChange, label = 'Type' }: Props) {
           type="button"
           aria-pressed={value === 'EXPENSE'}
           onClick={() => onChange('EXPENSE')}
-          className={`${base} ${value === 'EXPENSE' ? 'border-expense bg-expense/10 text-expense' : 'border-border bg-surface text-text-heading'}`}
+          className={`${base} ${value === 'EXPENSE' ? 'border-expense bg-expense/10 text-expense-text' : 'border-border bg-surface text-text-heading'}`}
         >
           <ArrowDown size={14} aria-hidden="true" /> Expense
         </button>

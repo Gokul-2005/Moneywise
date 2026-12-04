@@ -93,7 +93,7 @@ export function ImportModal({ open, onClose }: { open: boolean; onClose: () => v
           {error && (
             <div
               role="alert"
-              className="rounded-control border border-expense/30 bg-expense/5 px-3 py-2.5 text-sm text-expense"
+              className="rounded-control border border-expense/30 bg-expense/5 px-3 py-2.5 text-sm text-expense-text"
             >
               {error}
             </div>

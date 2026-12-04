@@ -8,6 +8,7 @@ import {
   type Backup,
 } from '@moneywise/shared';
 import { randomUUID } from 'node:crypto';
+import { nowInstant, parseInstant } from '../../utils/clock';
 import { prisma } from '../../utils/prisma';
 import { DEFAULT_CATEGORIES, seedDefaultCategories } from '../categories/defaultCategories';
 import { insertReferenceData, wipeUserData } from './referenceData';
@@ -45,7 +46,7 @@ export async function exportBackup(userId: string): Promise<Backup & { exportedA
   return {
     app: 'moneywise',
     backupVersion: BACKUP_VERSION,
-    exportedAt: new Date().toISOString(),
+    exportedAt: nowInstant().toISOString(),
     categories: categories.map((c) => ({
       id: c.id,
       type: c.type,
@@ -210,7 +211,7 @@ export async function restoreBackup(
           targetPaise: toPaise(g.target),
           targetDate: parseDate(g.targetDate),
           icon: g.icon ?? null,
-          completedAt: g.completedAt ? new Date(g.completedAt) : null,
+          completedAt: g.completedAt ? parseInstant(g.completedAt) : null,
         })),
       });
       await tx.goalContribution.createMany({

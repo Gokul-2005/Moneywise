@@ -268,7 +268,11 @@ function GoalCard({
           <Button onClick={onContribute} aria-label={`Contribute to ${goal.name}`}>
             <Plus size={14} aria-hidden="true" /> Contribute
           </Button>
-          <Button variant="secondary" onClick={onHistory} aria-label={`History for ${goal.name}`}>
+          <Button
+            variant="secondary"
+            onClick={onHistory}
+            aria-label={`History (${goal.contributionCount}) for ${goal.name}`}
+          >
             <History size={14} aria-hidden="true" /> History ({goal.contributionCount})
           </Button>
           <span className="ml-auto flex">
@@ -284,7 +288,7 @@ function GoalCard({
               type="button"
               aria-label={`Delete ${goal.name}`}
               onClick={onDelete}
-              className="rounded-control p-2 text-expense hover:bg-page"
+              className="rounded-control p-2 text-expense-text hover:bg-page"
             >
               <Trash2 size={16} aria-hidden="true" />
             </button>

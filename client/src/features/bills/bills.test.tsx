@@ -75,7 +75,7 @@ describe('Bills page', () => {
     });
     renderApp('/bills');
     await screen.findByText('Netflix');
-    await user.click(screen.getByRole('button', { name: 'Mark Airtel Wifi Bill as paid' }));
+    await user.click(screen.getByRole('button', { name: 'Mark as Paid: Airtel Wifi Bill' }));
     const dialog = await screen.findByRole('dialog', { name: 'Mark as Paid' });
     expect(within(dialog).getByLabelText('Paid on')).toHaveValue('2026-11-11');
     expect(within(dialog).getByLabelText('Amount paid')).toHaveValue('883');
@@ -101,7 +101,7 @@ describe('Bills page', () => {
     );
     renderApp('/bills');
     await screen.findByText('Netflix');
-    await user.click(screen.getByRole('button', { name: 'Mark Netflix as paid' }));
+    await user.click(screen.getByRole('button', { name: 'Mark as Paid: Netflix' }));
     const dialog = await screen.findByRole('dialog', { name: 'Mark as Paid' });
     await user.click(within(dialog).getByRole('button', { name: 'Confirm payment' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('already been paid');

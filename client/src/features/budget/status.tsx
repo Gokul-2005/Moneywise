@@ -20,7 +20,7 @@ export const STATUS: Record<
   OVER: {
     label: 'Over budget',
     bar: '#DC2626',
-    text: 'text-expense',
+    text: 'text-expense-text',
     badge: 'border-red-200 bg-red-50 text-red-700',
   },
 };

@@ -147,7 +147,7 @@ function BackupCard() {
         </span>
       </p>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-expense">
+        <p role="alert" className="mt-3 text-sm text-expense-text">
           {error}
         </p>
       )}
@@ -248,7 +248,11 @@ function Status({ label, state }: { label: string; state: 'ok' | 'down' | 'check
       <dt className="text-text-body">{label}</dt>
       <dd
         className={`inline-flex items-center gap-1.5 font-medium ${
-          state === 'ok' ? 'text-income-text' : state === 'down' ? 'text-expense' : 'text-text-body'
+          state === 'ok'
+            ? 'text-income-text'
+            : state === 'down'
+              ? 'text-expense-text'
+              : 'text-text-body'
         }`}
       >
         {state === 'ok' && <CheckCircle2 size={16} aria-hidden="true" />}

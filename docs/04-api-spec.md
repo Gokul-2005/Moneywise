@@ -109,7 +109,18 @@ CSV columns: `date,type,category,title,amount,note`.
 | GET | /health (public) | `{api:"ok", db:"ok"|"down", today:"YYYY-MM-DD", version}` |
 
 ## Prototype (v2) restore adapter
-The prototype backup is an IndexedDB export. Its exact field names are unknown —
-in Sprint 5, ask the user for a sample prototype backup file and build the adapter
-from it. Map amounts rupees→paise, create missing categories (e.g. Subscriptions),
-skip prototype users/sessions entirely.
+Built in Sprint 5 from a real prototype "Export Backup" file. `POST /settings/restore` detects it by
+`schemaVersion === 2` + `stores`; anything else must be a v3 backup. Both are validated completely
+(Zod) before anything is written; a bad file → 422 `INVALID_BACKUP` and the data is untouched.
+
+Envelope: `{schemaVersion:2, appName, exportedAt, stores:{state, budgets, bills, goals, initialized}}`.
+Each store is `{raw:"<JSON string>", v}`; `raw` parses to `{v, data}`.
+
+| Prototype | MoneyWise |
+|---|---|
+| `state.data.categories[]` `{name,type:'income'\|'expense',color,icon,isDefault}` | categories (type upper-cased). Our default categories missing from the file (e.g. Subscriptions) are added. |
+| `state.data.transactions[]` `{type,categoryId,amount,date,note}` | `title = note` (fallback: category name, max 120); amount rupees→paise; `source=MANUAL` |
+| `budgets.data.budgets[]` `{categoryId,month:'YYYY-MM',amount}` | budgets (`limit`) |
+| `bills.data.bills[]` `{name,amount,category (NAME),dueDate,recurrence,isPaid,paidDate}` | bills; category looked up by name (created if missing); `recurrence` monthly/weekly/quarterly/yearly/once → frequency; `isPaid` → `next_due_date` advanced one cycle (R9; ONE_TIME → inactive). **No BillPayment or expense is invented**: the prototype export has no transaction for a paid bill. `notes`/`paidDate` are dropped. |
+| `goals.data.goals[]` `{name,targetAmount,currentAmount,deadline,category,icon,contributionHistory[]}` | goals (`category`→`goalType`); non-empty history → contributions; otherwise `currentAmount` ≠ 0 → one "Imported from prototype" contribution |
+| prototype users / sessions | never read |

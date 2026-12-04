@@ -63,7 +63,7 @@ function Form({ onClose }: { onClose: () => void }) {
         {...register('newPassword')}
       />
       {formError && (
-        <p role="alert" className="text-sm text-expense">
+        <p role="alert" className="text-sm text-expense-text">
           {formError}
         </p>
       )}

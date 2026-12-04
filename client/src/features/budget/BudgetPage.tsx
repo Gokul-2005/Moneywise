@@ -236,7 +236,11 @@ function SummaryCard({ data }: { data: BudgetsResponse }) {
           hint={`${summary.usedPct}% of budget`}
         />
         <Figure label="Unspent" value={formatRupees(summary.unspent)} tone="text-income-text" />
-        <Figure label="Overspent" value={formatRupees(summary.overspent)} tone="text-expense" />
+        <Figure
+          label="Overspent"
+          value={formatRupees(summary.overspent)}
+          tone="text-expense-text"
+        />
       </div>
       <div className="mt-5">
         <div className="mb-1 flex justify-between text-xs text-text-body">

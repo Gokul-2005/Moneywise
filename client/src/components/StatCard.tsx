@@ -13,7 +13,7 @@ export function StatCard({ label, value, tone = 'default', hint }: Props) {
     tone === 'income'
       ? 'text-income-text'
       : tone === 'expense'
-        ? 'text-expense'
+        ? 'text-expense-text'
         : 'text-text-heading';
   return (
     <Card className="text-center" data-testid={`stat-${label.toLowerCase()}`}>
