@@ -10,3 +10,6 @@ playwright-report
 test-results
 .vite
 *.tsbuildinfo
+
+# Personal exports (e.g. a real prototype backup) must never be committed; use anonymised fixtures.
+/moneywise-backup-*.json

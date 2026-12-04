@@ -62,6 +62,76 @@ export async function wipeUserData(tx: Prisma.TransactionClient, userId: string)
 }
 
 /**
+ * Insert extra categories + all reference rows for a user who already has the default categories.
+ * Shared by `loadReferenceData` and `POST /settings/reset-demo`.
+ */
+export async function insertReferenceData(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  dataset: ReferenceDataset = readReferenceDataset(),
+): Promise<{ categories: { id: string }[] }> {
+  await tx.category.createMany({
+    data: dataset.extraCategories.map((c) => ({ ...c, userId })),
+  });
+  const categories = await tx.category.findMany({ where: { userId } });
+  const idOf = (type: TxnType, catName: string): string => {
+    const found = categories.find((c) => c.type === type && c.name === catName);
+    if (!found) throw new Error(`Reference dataset: unknown ${type} category "${catName}"`);
+    return found.id;
+  };
+
+  await tx.transaction.createMany({
+    data: dataset.transactions.map((t) => ({
+      userId,
+      categoryId: idOf(t.type, t.category),
+      type: t.type,
+      title: t.title,
+      amountPaise: toPaise(t.amount),
+      txnDate: parseDate(t.txnDate),
+    })),
+  });
+  await tx.budget.createMany({
+    data: dataset.budgets.map((b) => ({
+      userId,
+      categoryId: idOf('EXPENSE', b.category),
+      month: parseDate(`${b.month}-01`),
+      limitPaise: toPaise(b.limit),
+    })),
+  });
+  await tx.bill.createMany({
+    data: dataset.bills.map((b) => ({
+      userId,
+      categoryId: idOf('EXPENSE', b.category),
+      name: b.name,
+      amountPaise: toPaise(b.amount),
+      frequency: b.frequency,
+      nextDueDate: parseDate(b.nextDueDate),
+      reminderDays: b.reminderDays,
+    })),
+  });
+  for (const g of dataset.goals) {
+    await tx.goal.create({
+      data: {
+        userId,
+        name: g.name,
+        goalType: g.goalType ?? null,
+        icon: g.icon ?? null,
+        targetPaise: toPaise(g.target),
+        targetDate: parseDate(g.targetDate),
+        contributions: {
+          create: g.contributions.map((c) => ({
+            amountPaise: toPaise(c.amount),
+            contributedOn: parseDate(c.contributedOn),
+            note: c.note ?? null,
+          })),
+        },
+      },
+    });
+  }
+  return { categories };
+}
+
+/**
  * (Re)create the demo user from the reference dataset: deletes the existing demo user, then inserts
  * default + extra categories, transactions, budgets, bills and goals in one DB transaction.
  */
@@ -83,64 +153,7 @@ export async function loadReferenceData(
 
       const user = await tx.user.create({ data: { name, email, passwordHash } });
       await seedDefaultCategories(tx, user.id);
-      await tx.category.createMany({
-        data: dataset.extraCategories.map((c) => ({ ...c, userId: user.id })),
-      });
-      const categories = await tx.category.findMany({ where: { userId: user.id } });
-      const idOf = (type: TxnType, catName: string): string => {
-        const found = categories.find((c) => c.type === type && c.name === catName);
-        if (!found) throw new Error(`Reference dataset: unknown ${type} category "${catName}"`);
-        return found.id;
-      };
-
-      await tx.transaction.createMany({
-        data: dataset.transactions.map((t) => ({
-          userId: user.id,
-          categoryId: idOf(t.type, t.category),
-          type: t.type,
-          title: t.title,
-          amountPaise: toPaise(t.amount),
-          txnDate: parseDate(t.txnDate),
-        })),
-      });
-      await tx.budget.createMany({
-        data: dataset.budgets.map((b) => ({
-          userId: user.id,
-          categoryId: idOf('EXPENSE', b.category),
-          month: parseDate(`${b.month}-01`),
-          limitPaise: toPaise(b.limit),
-        })),
-      });
-      await tx.bill.createMany({
-        data: dataset.bills.map((b) => ({
-          userId: user.id,
-          categoryId: idOf('EXPENSE', b.category),
-          name: b.name,
-          amountPaise: toPaise(b.amount),
-          frequency: b.frequency,
-          nextDueDate: parseDate(b.nextDueDate),
-          reminderDays: b.reminderDays,
-        })),
-      });
-      for (const g of dataset.goals) {
-        await tx.goal.create({
-          data: {
-            userId: user.id,
-            name: g.name,
-            goalType: g.goalType ?? null,
-            icon: g.icon ?? null,
-            targetPaise: toPaise(g.target),
-            targetDate: parseDate(g.targetDate),
-            contributions: {
-              create: g.contributions.map((c) => ({
-                amountPaise: toPaise(c.amount),
-                contributedOn: parseDate(c.contributedOn),
-                note: c.note ?? null,
-              })),
-            },
-          },
-        });
-      }
+      const { categories } = await insertReferenceData(tx, user.id, dataset);
 
       return {
         userId: user.id,

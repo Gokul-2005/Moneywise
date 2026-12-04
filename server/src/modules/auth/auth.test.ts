@@ -382,7 +382,7 @@ describe('GET /auth/me', () => {
   });
 });
 
-describe('PUT /auth/password', () => {
+describe('TC-SET-08 PUT /auth/password', () => {
   it('rejects a wrong current password with 401 and changes nothing', async () => {
     const u = await registerUser(app);
     const res = await request(app)

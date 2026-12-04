@@ -12,6 +12,7 @@ import { categoryRoutes } from './modules/categories/routes';
 import { dashboardRoutes } from './modules/dashboard/routes';
 import { transactionRoutes } from './modules/transactions/routes';
 import { goalRoutes } from './modules/goals/routes';
+import { settingsRoutes } from './modules/settings/routes';
 import { healthRoutes } from './modules/health/routes';
 import { AppError } from './utils/errors';
 import { logger } from './utils/logger';
@@ -38,7 +39,11 @@ export function createApp(): Express {
       exposedHeaders: ['Content-Disposition'],
     }),
   );
-  app.use(express.json({ limit: '1mb' }));
+  // The restore route parses its own (larger) body; see modules/settings/routes.ts.
+  const json = express.json({ limit: '1mb' });
+  app.use((req, res, next) =>
+    req.path === '/api/v1/settings/restore' ? next() : json(req, res, next),
+  );
   app.use(cookieParser());
   app.use(pinoHttp({ logger }));
 
@@ -50,6 +55,7 @@ export function createApp(): Express {
   api.use('/budgets', budgetRoutes());
   api.use('/bills', billRoutes());
   api.use('/goals', goalRoutes());
+  api.use('/settings', settingsRoutes());
   api.use('/dashboard', dashboardRoutes());
   app.use('/api/v1', api);
 

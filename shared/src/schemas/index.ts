@@ -5,3 +5,4 @@ export * from './budget';
 export * from './dashboard';
 export * from './bills';
 export * from './goals';
+export * from './backup';

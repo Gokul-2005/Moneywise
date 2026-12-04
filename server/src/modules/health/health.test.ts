@@ -5,7 +5,7 @@ import { createApp } from '../../app';
 const app = createApp();
 
 describe('GET /api/v1/health', () => {
-  it('is public and reports api, db, the server date (APP_TODAY) and version', async () => {
+  it('TC-SET-07 is public and reports api, db, the server date (APP_TODAY) and version', async () => {
     const res = await request(app).get('/api/v1/health');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
