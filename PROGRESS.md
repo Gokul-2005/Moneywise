@@ -5,9 +5,46 @@
 | 1 Foundation & Auth | done | 12/12 sprint IDs (115 unit/API + 11 e2e) | See below |
 | 2 Categories & Transactions | done | 23/23 sprint IDs + seed check (204 unit/API + 29 e2e) | See below |
 | 3 Budget & Dashboard | done | 15/15 sprint IDs (132 server + 87 client + 44 shared + 34 e2e) | See below |
-| 4 Bills & Goals | not started | – | |
+| 4 Bills & Goals | done | 14/14 sprint IDs (174 server + 99 client + 44 shared + 36 e2e) | See below |
 | 5 Settings, Responsive, A11y | not started | – | |
 | 6 Hardening & Deploy | not started | – | |
+
+## Sprint 4 — Bills & Goals
+
+### Built
+- **shared**: Zod `bills` (`billInputSchema`, `billPaySchema`, `billsQuerySchema`) and `goals` (`goalInputSchema`, `contributionInputSchema`, `goalsQuerySchema`) schemas + DTOs, used by both the forms and the routes. `dates.ts` gained `addMonths` (date-fns clamp semantics, UTC) and `addDays`.
+- **server — bills**: `nextDueDate` (2026-01-31 MONTHLY → 2026-02-28), `billStatus` (R8, derived from `next_due_date` vs `today()`, no stored status: D1), list with `status`, `daysToDue`, `lastPayment`, `isPaid`, tab `counts` and `summary`; CRUD (EXPENSE category only, foreign → 404, income → 422); `POST /bills/:id/pay` in one `prisma.$transaction` (BILL expense → BillPayment → advance date / deactivate ONE_TIME), 409 `ALREADY_PAID` (pre-check + P2002 on `(billId, cycleDueDate)` for concurrent requests); `GET /bills/:id/payments`. Transaction delete → 409 `LINKED_TO_BILL_PAYMENT` was already in place and is now tested.
+- **server — goals**: `progressPct`, `goalPace`, `goalStatus` (R12, D4), `avgMonthlySavings` (last 3 completed months, missing months = 0), list + summary (`needsAttention`), CRUD, contributions add/remove/list with `completed_at` set/cleared in the same transaction (also on target edit).
+- **dashboard**: real `goals` (all goals, progress, status) and `bills` (3 next due, `totalUnpaid`, `overdueCount`); `it.todo`s replaced by real TC-DASH-01 tests.
+- **client**: Bills page (4 stat cards, tabs with counts, bill cards, Add/Edit modal, Mark as Paid dialog with editable date/amount, payment-history drawer via `Modal placement="right"`, delete confirm); Goals page (stat cards, Overall Progress, tabs incl. At Risk, goal cards, New/Edit modal, Contribute modal incl. negative amounts, History modal with remove). New `Tabs` component. Mutations invalidate transactions, categories, dashboard, budgets, bills, goals.
+
+### Results (run 2026-12-05, `APP_TODAY=2026-11-11`)
+| Check | Result |
+|---|---|
+| `npm run lint` / `typecheck` / `guardrails` / client `build` | pass |
+| `npm test` | pass — shared 44, server 174, client 99 |
+| `npm run test:e2e` | pass — 36/36 (34 earlier + 2 in `e2e/bills-goals.spec.ts`) |
+| TC-BILL-01…08, TC-GOAL-01…06 | all have tests; all pass. D1 (`D1 / TC-BILL-02`, `D1 / TC-BILL-03`) and D4 (`D4 / TC-GOAL-02`) regression tests named and passing |
+| Reference figures through a live API | bills: 3 OVERDUE, totalUnpaid 1983; Bike Down Payment daysLeft 50, requiredPerMonth 60000, avgMonthlySavings 25295.33, AT_RISK, needsAttention 1; paying Airtel on 2026-11-11 → next due 2026-11-17, ₹883 Subscriptions expense dated 2026-11-11. Sprint 1–3 figures unchanged |
+
+Server coverage (lines): 96.9%; bills 98.8%, goals 97.8%.
+
+Matrix coverage so far: **64 of 78** IDs have a test, all passing. Remaining: Sprint 5–6 IDs.
+
+### Decisions
+**Confirmed by the user (2026-12-05):**
+1. `totalUnpaid` = amounts of active bills that are OVERDUE or DUE_SOON (Upcoming excluded).
+
+**Still open — docs silent, my choice (please confirm):**
+2. **ALREADY_PAID semantics:** paying advances the due date, so the same cycle can only be paid twice if the due date is edited back or two requests race; both → 409. A paid ONE_TIME bill (inactive) also answers 409.
+3. **Paid tab / card:** inactive bills, or bills whose latest payment is in today's calendar month. A bill paid this month can also appear in Upcoming/Due Soon (its status stays date-derived); the "Paid" stat card equals the Paid tab count.
+4. **Goal withdrawals** (negative contributions) may not take saved below ₹0 → 422. Zero amount rejected.
+5. `requiredPerMonth` with no days left = the whole remainder; `avgMonthlySavings` is rounded to whole paise (₹25,295.33).
+6. Editing a bill reactivates it (so a paid one-time bill can be moved to a new date). `reminderDays` defaults to 3 when omitted.
+7. Date arithmetic lives in `shared/dates.ts` (UTC, same clamp as date-fns `addMonths`) because `guardrails.sh` forbids `new Date()` in services and date-fns would drift with the machine timezone.
+
+### Open questions
+- Sprint 4 decisions 2–7 above, plus earlier unconfirmed decisions (Sprint 1: 3–7, 9–11; Sprint 2: 4–10; Sprint 3: 5–9).
 
 ## Sprint 3 — Budget & Dashboard
 
@@ -53,7 +90,7 @@ Matrix coverage so far: **50 of 78** IDs have a test (12 + 23 + 15), all passing
 
 ### Open questions
 - Sprint 3 decisions 5–9 above, plus the still-unconfirmed Sprint 1 decisions 3–7 and 9–11 and Sprint 2 decisions 4–10.
-- Sprint 4 must replace the dashboard's `goals` / `bills` placeholders (and the two `it.todo` tests in `dashboard.test.ts`).
+- ~~Sprint 4 must replace the dashboard placeholders~~ done in Sprint 4.
 
 ## Sprint 2 — Categories & Transactions
 
