@@ -1,4 +1,9 @@
-import { toRupees, type DashboardQuery, type DashboardSummaryDto } from '@moneywise/shared';
+import {
+  formatDate,
+  toRupees,
+  type DashboardQuery,
+  type DashboardSummaryDto,
+} from '@moneywise/shared';
 import type { RequestHandler } from 'express';
 import { userIdOf } from '../../middleware/requireAuth';
 import { budgetsToDto } from '../budgets/dto';
@@ -44,10 +49,22 @@ function toDto(r: service.DashboardResult): DashboardSummaryDto {
     goals: {
       totalSaved: toRupees(r.goals.totalSavedPaise),
       totalTarget: toRupees(r.goals.totalTargetPaise),
-      items: [],
+      items: r.goals.items.map((v) => ({
+        id: v.goal.id,
+        name: v.goal.name,
+        progressPct: v.progressPct,
+        status: v.status,
+      })),
     },
     bills: {
-      nextDue: [],
+      nextDue: r.bills.nextDue.map((v) => ({
+        id: v.bill.id,
+        name: v.bill.name,
+        amount: toRupees(v.bill.amountPaise),
+        nextDueDate: formatDate(v.bill.nextDueDate),
+        status: v.status,
+        daysToDue: v.daysToDue,
+      })),
       totalUnpaid: toRupees(r.bills.totalUnpaidPaise),
       overdueCount: r.bills.overdueCount,
     },

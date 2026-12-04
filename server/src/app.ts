@@ -6,10 +6,12 @@ import { pinoHttp } from 'pino-http';
 import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { authRoutes } from './modules/auth/routes';
+import { billRoutes } from './modules/bills/routes';
 import { budgetRoutes } from './modules/budgets/routes';
 import { categoryRoutes } from './modules/categories/routes';
 import { dashboardRoutes } from './modules/dashboard/routes';
 import { transactionRoutes } from './modules/transactions/routes';
+import { goalRoutes } from './modules/goals/routes';
 import { healthRoutes } from './modules/health/routes';
 import { AppError } from './utils/errors';
 import { logger } from './utils/logger';
@@ -46,6 +48,8 @@ export function createApp(): Express {
   api.use('/categories', categoryRoutes());
   api.use('/transactions', transactionRoutes());
   api.use('/budgets', budgetRoutes());
+  api.use('/bills', billRoutes());
+  api.use('/goals', goalRoutes());
   api.use('/dashboard', dashboardRoutes());
   app.use('/api/v1', api);
 

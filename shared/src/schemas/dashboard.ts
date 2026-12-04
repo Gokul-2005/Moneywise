@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import type { BillStatus } from './bills';
 import type { BudgetsResponse } from './budget';
+import type { GoalStatus } from './goals';
 import { monthString, type TransactionDto } from './transaction';
 
 export const dashboardQuerySchema = z.object({
@@ -20,7 +22,7 @@ export interface MonthlyOverviewDto {
   expenses: number;
   net: number;
 }
-/** Amounts are rupees. Bills/goals are placeholders until Sprint 4. */
+/** Amounts are rupees. */
 export interface DashboardSummaryDto {
   month: string;
   isCurrentMonth: boolean;
@@ -41,10 +43,17 @@ export interface DashboardSummaryDto {
   goals: {
     totalSaved: number;
     totalTarget: number;
-    items: { id: string; name: string; progressPct: number; status: string }[];
+    items: { id: string; name: string; progressPct: number; status: GoalStatus }[];
   };
   bills: {
-    nextDue: { id: string; name: string; amount: number; nextDueDate: string; status: string }[];
+    nextDue: {
+      id: string;
+      name: string;
+      amount: number;
+      nextDueDate: string;
+      status: BillStatus;
+      daysToDue: number;
+    }[];
     totalUnpaid: number;
     overdueCount: number;
   };

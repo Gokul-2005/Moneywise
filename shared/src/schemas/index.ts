@@ -3,3 +3,5 @@ export * from './category';
 export * from './transaction';
 export * from './budget';
 export * from './dashboard';
+export * from './bills';
+export * from './goals';

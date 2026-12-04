@@ -187,6 +187,19 @@ describe('GET /dashboard/summary (reference seed, today = 2026-11-11)', () => {
     expect((await request(app).get(api)).status).toBe(401);
   });
 
-  it.todo('TC-DASH-01 (Sprint 4) bills summary: 3 overdue bills, totalUnpaid ₹1,983');
-  it.todo('TC-DASH-01 (Sprint 4) goals summary: Bike Down Payment ₹0 / ₹1,00,000, AT_RISK');
+  it('TC-DASH-01 bills summary: 3 overdue bills, totalUnpaid ₹1,983', async () => {
+    const res = await request(app).get(api).set(auth(demo));
+    expect(res.body.bills).toMatchObject({ totalUnpaid: 1983, overdueCount: 3 });
+    expect(res.body.bills.nextDue).toHaveLength(3);
+    expect(res.body.bills.nextDue.every((b: { status: string }) => b.status === 'OVERDUE')).toBe(
+      true,
+    );
+  });
+  it('TC-DASH-01 goals summary: Bike Down Payment ₹0 / ₹1,00,000, AT_RISK', async () => {
+    const res = await request(app).get(api).set(auth(demo));
+    expect(res.body.goals).toMatchObject({ totalSaved: 0, totalTarget: 100000 });
+    expect(res.body.goals.items).toEqual([
+      expect.objectContaining({ name: 'Bike Down Payment', progressPct: 0, status: 'AT_RISK' }),
+    ]);
+  });
 });

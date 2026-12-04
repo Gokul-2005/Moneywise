@@ -60,3 +60,21 @@ function toYearMonth(input: string | Date): YearMonth {
   }
   return parseMonth(input.length === 10 ? input.slice(0, 7) : input);
 }
+
+/** Whole days added to a DATE (UTC midnight in, UTC midnight out). */
+export function addDays(date: Date, days: number): Date {
+  return new Date(date.getTime() + days * 86_400_000);
+}
+
+/**
+ * Add whole months to a DATE, clamping to the last day of the target month, exactly like
+ * date-fns `addMonths` (2026-01-31 + 1 month → 2026-02-28). Done in UTC so a UTC-midnight
+ * DATE never drifts with the machine's timezone.
+ */
+export function addMonths(date: Date, months: number): Date {
+  const total = date.getUTCFullYear() * 12 + date.getUTCMonth() + months;
+  const year = Math.floor(total / 12);
+  const month = total - year * 12;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month, Math.min(date.getUTCDate(), lastDay)));
+}

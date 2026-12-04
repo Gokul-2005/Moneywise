@@ -3,7 +3,7 @@ import { parseDate, parseMonth } from '../dates';
 import { toPaise } from '../money';
 import { txnTypeSchema } from './category';
 
-const dateString = (label: string) =>
+export const dateString = (label: string) =>
   z
     .string({ required_error: `${label} is required` })
     .trim()

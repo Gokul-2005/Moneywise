@@ -2,7 +2,9 @@ import { formatMonth, monthStart, nextMonthStart, parseMonth } from '@moneywise/
 import type { Prisma, TxnType } from '@prisma/client';
 import { today } from '../../utils/clock';
 import { prisma } from '../../utils/prisma';
+import { getBillsSummary } from '../bills/service';
 import { getBudgets, type BudgetsResult } from '../budgets/service';
+import { getGoalsSummary } from '../goals/service';
 
 /** All amounts INTEGER PAISE; the controller converts to rupees. */
 export interface BreakdownRow {
@@ -97,9 +99,8 @@ export interface DashboardResult {
   expenseBreakdown: BreakdownRow[];
   incomeBreakdown: BreakdownRow[];
   recent: RecentRow[];
-  // TODO(Sprint 4): real goal and bill summaries (R8–R12). Placeholders keep the contract stable.
-  goals: { totalSavedPaise: number; totalTargetPaise: number };
-  bills: { totalUnpaidPaise: number; overdueCount: number };
+  goals: Awaited<ReturnType<typeof getGoalsSummary>>;
+  bills: Awaited<ReturnType<typeof getBillsSummary>>;
 }
 
 export async function getSummary(userId: string, month?: string): Promise<DashboardResult> {
@@ -109,42 +110,54 @@ export async function getSummary(userId: string, month?: string): Promise<Dashbo
   const months = monthsEndingAt(key, OVERVIEW_MONTHS);
   const overviewFrom = monthStart(months[0] as string);
 
-  const [allTime, monthRows, overviewTxns, byCategory, categories, counts, recent, budget] =
-    await Promise.all([
-      prisma.transaction.groupBy({
-        by: ['type'],
-        where: { userId },
-        _sum: { amountPaise: true },
-        _count: { _all: true },
-      }),
-      prisma.transaction.groupBy({
-        by: ['type'],
-        where: { userId, txnDate: { gte: from, lt: to } },
-        _sum: { amountPaise: true },
-      }),
-      prisma.transaction.findMany({
-        where: { userId, txnDate: { gte: overviewFrom, lt: to } },
-        select: { txnDate: true, type: true, amountPaise: true },
-      }),
-      prisma.transaction.groupBy({
-        by: ['categoryId', 'type'],
-        where: { userId },
-        _sum: { amountPaise: true },
-        _count: { _all: true },
-      }),
-      prisma.category.findMany({
-        where: { userId },
-        select: { id: true, name: true, color: true },
-      }),
-      prisma.category.count({ where: { userId } }),
-      prisma.transaction.findMany({
-        where: { userId },
-        include: withCategory,
-        orderBy: [{ txnDate: 'desc' }, { createdAt: 'desc' }],
-        take: RECENT_LIMIT,
-      }),
-      getBudgets(userId, key),
-    ]);
+  const [
+    allTime,
+    monthRows,
+    overviewTxns,
+    byCategory,
+    categories,
+    counts,
+    recent,
+    budget,
+    goals,
+    bills,
+  ] = await Promise.all([
+    prisma.transaction.groupBy({
+      by: ['type'],
+      where: { userId },
+      _sum: { amountPaise: true },
+      _count: { _all: true },
+    }),
+    prisma.transaction.groupBy({
+      by: ['type'],
+      where: { userId, txnDate: { gte: from, lt: to } },
+      _sum: { amountPaise: true },
+    }),
+    prisma.transaction.findMany({
+      where: { userId, txnDate: { gte: overviewFrom, lt: to } },
+      select: { txnDate: true, type: true, amountPaise: true },
+    }),
+    prisma.transaction.groupBy({
+      by: ['categoryId', 'type'],
+      where: { userId },
+      _sum: { amountPaise: true },
+      _count: { _all: true },
+    }),
+    prisma.category.findMany({
+      where: { userId },
+      select: { id: true, name: true, color: true },
+    }),
+    prisma.category.count({ where: { userId } }),
+    prisma.transaction.findMany({
+      where: { userId },
+      include: withCategory,
+      orderBy: [{ txnDate: 'desc' }, { createdAt: 'desc' }],
+      take: RECENT_LIMIT,
+    }),
+    getBudgets(userId, key),
+    getGoalsSummary(userId, today()),
+    getBillsSummary(userId, today()),
+  ]);
 
   const totalsFig = figures(allTime.map((r) => ({ type: r.type, sum: r._sum.amountPaise ?? 0 })));
   const transactionCount = allTime.reduce((s, r) => s + r._count._all, 0);
@@ -194,8 +207,8 @@ export async function getSummary(userId: string, month?: string): Promise<Dashbo
     expenseBreakdown: breakdownFor('EXPENSE'),
     incomeBreakdown: breakdownFor('INCOME'),
     recent,
-    goals: { totalSavedPaise: 0, totalTargetPaise: 0 },
-    bills: { totalUnpaidPaise: 0, overdueCount: 0 },
+    goals,
+    bills,
   };
 }
 
