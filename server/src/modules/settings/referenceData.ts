@@ -1,8 +1,8 @@
 import type { Prisma, PrismaClient, TxnType } from '@prisma/client';
 import { parseDate, toPaise } from '@moneywise/shared';
 import bcrypt from 'bcrypt';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// Imported (not read from disk) so the esbuild bundle used in production carries the dataset.
+import referenceDataset from '../../../../seed/reference-dataset.json';
 import { env } from '../../config/env';
 import { prisma } from '../../utils/prisma';
 import { seedDefaultCategories } from '../categories/defaultCategories';
@@ -38,8 +38,7 @@ export interface ReferenceDataset {
 }
 
 export function readReferenceDataset(): ReferenceDataset {
-  const path = fileURLToPath(new URL('../../../../seed/reference-dataset.json', import.meta.url));
-  return JSON.parse(readFileSync(path, 'utf8')) as ReferenceDataset;
+  return referenceDataset as ReferenceDataset;
 }
 
 export interface ReferenceSummary {

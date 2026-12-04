@@ -1,4 +1,9 @@
-import { categoryQuerySchema, createCategorySchema, updateCategorySchema } from '@moneywise/shared';
+import {
+  categoryQuerySchema,
+  createCategorySchema,
+  reassignCategorySchema,
+  updateCategorySchema,
+} from '@moneywise/shared';
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/requireAuth';
 import { validate } from '../../middleware/validate';
@@ -13,6 +18,7 @@ export function categoryRoutes(): Router {
   router.get('/palette', controller.palette);
   router.post('/', validate(createCategorySchema), controller.create);
   router.put('/:id', uuidParam, validate(updateCategorySchema), controller.update);
+  router.post('/:id/reassign', uuidParam, validate(reassignCategorySchema), controller.reassign);
   router.delete('/:id', uuidParam, controller.remove);
   return router;
 }

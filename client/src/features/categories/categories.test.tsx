@@ -151,6 +151,46 @@ describe('Categories page', () => {
     );
   });
 
+  it('TC-CAT-05 Reassign & delete moves everything to the chosen same-type category', async () => {
+    const user = userEvent.setup();
+    categories.reassignCategory.mockResolvedValue({
+      moved: { transactions: 2, budgets: 0, bills: 0 },
+      deleted: true,
+    });
+    renderApp('/categories');
+    await user.click(await screen.findByRole('button', { name: 'Delete Food Orders' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Category in use' });
+    const go = within(dialog).getByRole('button', { name: 'Reassign & delete' });
+    expect(go).toBeDisabled();
+    const select = within(dialog).getByLabelText('Move everything to') as HTMLSelectElement;
+    const names = [...select.options].map((o) => o.textContent);
+    expect(names).not.toContain('Food Orders'); // not itself
+    expect(names).not.toContain('Salary'); // income category: wrong type
+    await user.selectOptions(select, 'Groceries');
+    await user.click(go);
+    await waitFor(() =>
+      expect(categories.reassignCategory).toHaveBeenCalledWith(CATS[0]!.id, {
+        toCategoryId: CATS[1]!.id,
+        deleteSource: true,
+      }),
+    );
+    expect(await screen.findByText(/Reassigned to "Groceries"/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('TC-CAT-05 a reassign failure stays in the dialog with the reason', async () => {
+    const user = userEvent.setup();
+    categories.reassignCategory.mockRejectedValue(
+      apiError(409, 'CATEGORY_TYPE_MISMATCH', 'Pick a category of the same type'),
+    );
+    renderApp('/categories');
+    await user.click(await screen.findByRole('button', { name: 'Delete Food Orders' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Category in use' });
+    await user.selectOptions(within(dialog).getByLabelText('Move everything to'), 'Groceries');
+    await user.click(within(dialog).getByRole('button', { name: 'Reassign & delete' }));
+    expect(await within(dialog).findByText('Pick a category of the same type')).toBeInTheDocument();
+  });
+
   it('TC-CAT-05 a server 409 CATEGORY_IN_USE (e.g. used by a budget) is surfaced the same way', async () => {
     const user = userEvent.setup();
     categories.deleteCategory.mockRejectedValue(

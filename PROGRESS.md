@@ -7,7 +7,20 @@
 | 3 Budget & Dashboard | done | 15/15 sprint IDs (132 server + 87 client + 44 shared + 34 e2e) | See below |
 | 4 Bills & Goals | done | 14/14 sprint IDs (174 server + 99 client + 44 shared + 36 e2e) | See below |
 | 5 Settings, Responsive, A11y | done | 11/11 sprint IDs (196 server + 108 client + 44 shared + 58 e2e) | See below |
-| 6 Hardening & Deploy | not started | – | |
+| 6 Hardening & Deploy | in progress | – | Reassign flow, D# tags and deployment prep done; perf, security review, cross-browser, screenshots still to do |
+
+## Sprint 6 — Hardening, Performance, Deployment, Docs (in progress)
+
+### Done so far
+- **TC-CAT-05 reassign** (deferred from Sprint 2): `POST /categories/:id/reassign {toCategoryId, deleteSource?}` moves transactions, budgets and bills to a same-type category in one transaction (other type → 409 `CATEGORY_TYPE_MISMATCH`, same id → 422, foreign category → 404; a budget the target already has for that month is **merged by adding the limits**). The "Category in use" dialog now has a *Move everything to* select and *Reassign & delete*. Tests: 5 API, 2 component, 1 e2e. docs/04 updated.
+- **Guardrail tags**: D2, D5, D6, D7, D8, D9 are now in the names of their regression tests (server service, API and client), like D1/D3/D4/D10.
+- **Deployment prep (nothing deployed)**: `Dockerfile` (multi-stage, runs `prisma migrate deploy` then the API), `.dockerignore`, `npm run build` (client + esbuild server bundle; `npm start` previously pointed at a `dist/` nothing built), `CLIENT_DIST` env so the API serves the SPA (deep links work; missing assets stay 404), reference dataset imported statically so the bundle carries it, `.env.example` and a README "Deployment" section. **The Dockerfile has not been built** (no Docker on this machine); the non-Docker path was run locally against the dev DB.
+
+### Decision to confirm
+- **Single container instead of Vercel/Netlify + Render** (docs/01): the refresh cookie is `SameSite=Strict`, which breaks with a client and API on different sites. Split hosting only works on subdomains of one domain.
+
+### Still to do
+TC-NF-01 (10k-row p95), TC-NF-02 (4G load), TC-NF-06 (firefox/webkit), OWASP review + `npm audit`, screenshots in `docs/screenshots/`, README setup/architecture sections, actual deploy (explicitly out of scope for now).
 
 ## Sprint 5 — Settings, Responsive UI, Accessibility
 
@@ -31,7 +44,7 @@
 | Reset-demo for a non-demo user | 19 categories, 39 transactions, income ₹1,20,481, expenses ₹44,595 (docs/02) |
 | Real prototype file restored | 38 transactions, income ₹58,881, expenses ₹44,595; Airtel Wifi due 2026-10-20 |
 
-### Decisions (please confirm)
+### Decisions (**accepted 2026-12-05**)
 1. **Paid prototype bills**: due date advances one cycle, but no BillPayment/expense is created (the export has no matching transaction; inventing one would add ₹1,983 of expenses). docs/04 updated.
 2. Prototype transactions have only `note`: it becomes the **title** (note left empty); fallback is the category name.
 3. v3 restore replaces categories as well; ids in the file are only used to link rows (fresh UUIDs). Prototype restores additionally top up any missing default category.
@@ -44,7 +57,6 @@
 - A copy of your **real** prototype export sits untracked in the repo root (`moneywise-backup-2026-12-04.json`). I did not commit it and added `/moneywise-backup-*.json` to `.gitignore`; delete it when you like.
 
 ### Open questions
-- Category reassign dialog + endpoint (deferred from Sprint 2) is still not built; it is not in the Sprint 5 scope list. Do you want it now or in Sprint 6?
 - Sprint 2–4 decisions still unconfirmed, as listed in those sections.
 
 ## Sprint 4 — Bills & Goals

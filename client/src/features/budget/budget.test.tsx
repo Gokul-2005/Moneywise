@@ -47,7 +47,7 @@ async function expectMonth(label: string) {
 }
 
 describe('Budget page', () => {
-  it('TC-BUD-04 shows the "Current month" chip on November only (from the server flag), not September', async () => {
+  it('D2 / TC-BUD-04 shows the "Current month" chip on November only (from the server flag), not September', async () => {
     const user = userEvent.setup();
     renderApp('/budget');
     await expectMonth('November 2026');
@@ -58,7 +58,7 @@ describe('Budget page', () => {
     expect(screen.queryByText('Current month')).not.toBeInTheDocument();
   });
 
-  it('TC-BUD-03 shows Unspent ₹3,742 AND Overspent ₹1,216 and no "Left"/"Remaining" total', async () => {
+  it('D6 / TC-BUD-03 shows Unspent ₹3,742 AND Overspent ₹1,216 and no "Left"/"Remaining" total', async () => {
     await openSeptember();
     expect(screen.getByText('Unspent').nextElementSibling).toHaveTextContent('₹3,742');
     expect(screen.getByText('Overspent').nextElementSibling).toHaveTextContent('₹1,216');
@@ -82,7 +82,7 @@ describe('Budget page', () => {
     expect(screen.getByText('1 near limit')).toBeInTheDocument();
   });
 
-  it('TC-BUD-05/06 renders the danger and info insights and no praise', async () => {
+  it('D5 / TC-BUD-05/06 renders the danger and info insights and no praise', async () => {
     await openSeptember();
     expect(screen.getByText('Food Orders is over by ₹1,216')).toBeInTheDocument();
     expect(screen.getByText(/Most left in rupees: Entertainment \(₹1,900\)/)).toBeInTheDocument();

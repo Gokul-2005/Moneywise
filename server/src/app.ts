@@ -1,6 +1,8 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env';
@@ -58,6 +60,15 @@ export function createApp(): Express {
   api.use('/settings', settingsRoutes());
   api.use('/dashboard', dashboardRoutes());
   app.use('/api/v1', api);
+
+  // Single-origin deployment: the SPA is served by the API so the SameSite=Strict refresh cookie
+  // is first-party. Unknown non-API GETs get index.html (client-side routing).
+  if (env.CLIENT_DIST && existsSync(join(env.CLIENT_DIST, 'index.html'))) {
+    const dist = env.CLIENT_DIST;
+    app.use(express.static(dist, { index: false, maxAge: '1h' }));
+    // Paths with a file extension are real assets: a miss stays a 404, never index.html.
+    app.get(/^\/(?!api(\/|$))[^.]*$/, (_req, res) => res.sendFile(join(dist, 'index.html')));
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);

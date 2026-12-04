@@ -29,6 +29,8 @@ const schema = z
         .regex(/^\d{4}-\d{2}-\d{2}$/, 'APP_TODAY must be YYYY-MM-DD')
         .optional(),
     ),
+    // Absolute path of the built client (client/dist). When set, the API also serves the SPA.
+    CLIENT_DIST: z.preprocess(emptyToUndefined, z.string().optional()),
     APP_VERSION: z.string().default('0.1.0'),
     LOG_LEVEL: z.string().optional(),
   })

@@ -39,7 +39,7 @@ async function expectMonth(label: string) {
 }
 
 describe('Dashboard page', () => {
-  it('TC-DASH-04 renders every widget heading exactly once (no duplicated Budget/Bills)', async () => {
+  it('D9 / TC-DASH-04 renders every widget heading exactly once (no duplicated Budget/Bills)', async () => {
     renderApp('/');
     await screen.findByText('Your financial overview · 39 transactions tracked');
     for (const name of WIDGETS) {
@@ -90,7 +90,7 @@ describe('Dashboard page', () => {
     expect(screen.getByTestId('stat-total expenses')).toHaveTextContent('₹44,595 this month');
   });
 
-  it('TC-DASH-03 expense breakdown shows pct, amount and an Others row; bars use the category colour', async () => {
+  it('D8 / TC-DASH-03 expense breakdown shows pct, amount and an Others row; bars use the category colour', async () => {
     renderApp('/');
     const card = (await screen.findByRole('heading', { name: 'Expense Breakdown' })).closest('div')!
       .parentElement as HTMLElement;

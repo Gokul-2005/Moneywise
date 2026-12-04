@@ -161,3 +161,108 @@ describe('categories API', () => {
     expect((await request(app).get('/api/v1/categories/palette')).status).toBe(401);
   });
 });
+
+describe('TC-CAT-05 reassign (POST /categories/:id/reassign)', () => {
+  const post = (u: Registered, path: string, body: object) =>
+    request(app).post(`/api/v1/categories${path}`).set(auth(u)).send(body);
+  const mk = async (u: Registered, name: string, type = 'EXPENSE', color = '#0D9488') =>
+    (await make(u, { type, name, color, icon: 'tag' })).body as { id: string };
+  const txn = (u: Registered, categoryId: string, type = 'EXPENSE') =>
+    request(app)
+      .post('/api/v1/transactions')
+      .set(auth(u))
+      .send({ type, title: 't', amount: 10, categoryId, txnDate: '2026-11-01' });
+  const budget = (u: Registered, categoryId: string, month: string, limit: number) =>
+    request(app).post('/api/v1/budgets').set(auth(u)).send({ categoryId, month, limit });
+  const count = async (u: Registered, id: string) =>
+    (
+      (await request(app).get('/api/v1/categories').set(auth(u))).body.data as {
+        id: string;
+        transactionCount: number;
+      }[]
+    ).find((c) => c.id === id)?.transactionCount;
+
+  it('moves transactions, budgets and bills, then the blocked delete succeeds', async () => {
+    const from = await mk(alice, 'Old A');
+    const to = await mk(alice, 'New A', 'EXPENSE', '#F97316');
+    await txn(alice, from.id);
+    await txn(alice, from.id);
+    await budget(alice, from.id, '2026-11', 500);
+    await request(app).post('/api/v1/bills').set(auth(alice)).send({
+      name: 'B',
+      amount: 50,
+      categoryId: from.id,
+      frequency: 'MONTHLY',
+      nextDueDate: '2026-12-01',
+      reminderDays: 3,
+    });
+
+    expect(
+      (await request(app).delete(`/api/v1/categories/${from.id}`).set(auth(alice))).status,
+    ).toBe(409);
+    const res = await post(alice, `/${from.id}/reassign`, { toCategoryId: to.id });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ moved: { transactions: 2, budgets: 1, bills: 1 }, deleted: false });
+    expect(await count(alice, to.id)).toBe(2);
+    expect(await count(alice, from.id)).toBe(0);
+    expect(
+      (await request(app).delete(`/api/v1/categories/${from.id}`).set(auth(alice))).status,
+    ).toBe(204);
+  });
+
+  it('deleteSource removes the emptied category in the same call', async () => {
+    const from = await mk(alice, 'Old B');
+    const to = await mk(alice, 'New B', 'EXPENSE', '#3B82F6');
+    await txn(alice, from.id);
+    const res = await post(alice, `/${from.id}/reassign`, {
+      toCategoryId: to.id,
+      deleteSource: true,
+    });
+    expect(res.body).toMatchObject({ moved: { transactions: 1 }, deleted: true });
+    const ids = (await request(app).get('/api/v1/categories').set(auth(alice))).body.data.map(
+      (c: { id: string }) => c.id,
+    );
+    expect(ids).not.toContain(from.id);
+    expect(await count(alice, to.id)).toBe(1);
+  });
+
+  it('merges a budget the target already has for the same month (limits added)', async () => {
+    const from = await mk(alice, 'Old C');
+    const to = await mk(alice, 'New C', 'EXPENSE', '#EAB308');
+    await budget(alice, from.id, '2026-10', 300);
+    await budget(alice, to.id, '2026-10', 700);
+    await budget(alice, from.id, '2026-09', 100);
+    await post(alice, `/${from.id}/reassign`, { toCategoryId: to.id });
+    const oct = await request(app).get('/api/v1/budgets?month=2026-10').set(auth(alice));
+    const row = oct.body.envelopes.find((e: { categoryId: string }) => e.categoryId === to.id);
+    expect(row.limit).toBe(1000);
+    const sep = await request(app).get('/api/v1/budgets?month=2026-09').set(auth(alice));
+    expect(sep.body.envelopes.map((e: { categoryId: string }) => e.categoryId)).toContain(to.id);
+  });
+
+  it('rejects another type (409), the same category (422), a missing target (422)', async () => {
+    const exp = await mk(alice, 'Old D');
+    const inc = await mk(alice, 'Inc D', 'INCOME', '#7C3AED');
+    await txn(alice, exp.id);
+    const type = await post(alice, `/${exp.id}/reassign`, { toCategoryId: inc.id });
+    expect(type.status).toBe(409);
+    expect(type.body.error.code).toBe('CATEGORY_TYPE_MISMATCH');
+    expect((await post(alice, `/${exp.id}/reassign`, { toCategoryId: exp.id })).status).toBe(422);
+    expect((await post(alice, `/${exp.id}/reassign`, {})).status).toBe(422);
+    expect(await count(alice, exp.id)).toBe(1); // nothing moved
+  });
+
+  it("TC-SEC-01 other users' categories are 404 on either side; unauthenticated is 401", async () => {
+    const mine = await mk(alice, 'Mine E');
+    const theirs = await mk(bob, 'Theirs E');
+    await txn(alice, mine.id);
+    expect((await post(alice, `/${mine.id}/reassign`, { toCategoryId: theirs.id })).status).toBe(
+      404,
+    );
+    expect((await post(bob, `/${mine.id}/reassign`, { toCategoryId: theirs.id })).status).toBe(404);
+    expect(await count(alice, mine.id)).toBe(1);
+    expect(
+      (await request(app).post(`/api/v1/categories/${mine.id}/reassign`).send({})).status,
+    ).toBe(401);
+  });
+});

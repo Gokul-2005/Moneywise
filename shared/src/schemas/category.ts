@@ -29,6 +29,18 @@ const icon = z.preprocess(
 export const createCategorySchema = z.object({ type: txnTypeSchema, name, color, icon });
 export const updateCategorySchema = createCategorySchema;
 
+/** Move everything that uses a category to another one of the same type (TC-CAT-05). */
+export const reassignCategorySchema = z.object({
+  toCategoryId: z.string({ required_error: 'Choose a category' }).uuid('Choose a category'),
+  /** Also delete the (now unused) source category, in the same transaction. */
+  deleteSource: z.boolean().optional().default(false),
+});
+export type ReassignCategoryInput = z.infer<typeof reassignCategorySchema>;
+export interface ReassignResult {
+  moved: { transactions: number; budgets: number; bills: number };
+  deleted: boolean;
+}
+
 export const categoryQuerySchema = z.object({ type: txnTypeSchema.optional() });
 
 export type CreateCategoryInput = z.infer<typeof createCategorySchema>;

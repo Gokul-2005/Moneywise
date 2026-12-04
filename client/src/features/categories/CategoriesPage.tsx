@@ -14,7 +14,8 @@ import { PageHeader } from '../../components/PageHeader';
 import { StatCard } from '../../components/StatCard';
 import { useToast } from '../../components/Toast';
 import { CategoryFormModal } from './CategoryFormModal';
-import { useCategories, useDeleteCategory } from './hooks';
+import { SelectField } from '../../components/SelectField';
+import { useCategories, useDeleteCategory, useReassignCategory } from './hooks';
 
 type Tab = 'EXPENSE' | 'INCOME';
 
@@ -22,6 +23,9 @@ export function CategoriesPage() {
   const toast = useToast();
   const { data: categories = [], isLoading, isError } = useCategories();
   const del = useDeleteCategory();
+  const reassign = useReassignCategory();
+  const [target, setTarget] = useState('');
+  const [reassignError, setReassignError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('EXPENSE');
   const [form, setForm] = useState<{ open: boolean; category?: CategoryDto }>({ open: false });
   const [toDelete, setToDelete] = useState<CategoryDto | null>(null);
@@ -33,6 +37,8 @@ export function CategoriesPage() {
 
   const askDelete = (c: CategoryDto) => {
     setBlocked(null);
+    setTarget('');
+    setReassignError(null);
     setToDelete(c);
   };
   const confirmDelete = async () => {
@@ -51,6 +57,19 @@ export function CategoriesPage() {
     }
   };
   const inUseCount = toDelete?.transactionCount ?? 0;
+  const targets = categories.filter((c) => c.type === toDelete?.type && c.id !== toDelete?.id);
+  const doReassign = async () => {
+    if (!toDelete || !target) return;
+    setReassignError(null);
+    try {
+      await reassign.mutateAsync({ id: toDelete.id, toCategoryId: target });
+      const to = categories.find((c) => c.id === target)?.name;
+      toast.success(`Reassigned to "${to}" and deleted "${toDelete.name}"`);
+      setToDelete(null);
+    } catch (err) {
+      setReassignError(parseApiError(err).message);
+    }
+  };
 
   return (
     <>
@@ -176,9 +195,38 @@ export function CategoriesPage() {
           {blocked ??
             `"${toDelete?.name}" is used by ${inUseCount} transaction${inUseCount === 1 ? '' : 's'}, so it cannot be deleted. Reassign them to another category first.`}
         </p>
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-4">
+          <SelectField
+            label="Move everything to"
+            value={target}
+            onChange={(e) => setTarget(e.target.value)}
+            disabled={targets.length === 0}
+          >
+            <option value="">
+              {targets.length === 0 ? 'No other category of this type' : 'Select a category'}
+            </option>
+            {targets.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </SelectField>
+          {reassignError && (
+            <p role="alert" className="mt-2 text-sm text-expense-text">
+              {reassignError}
+            </p>
+          )}
+        </div>
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={() => setToDelete(null)} data-autofocus>
             Close
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => void doReassign()}
+            disabled={!target || reassign.isPending}
+          >
+            {reassign.isPending ? 'Working…' : 'Reassign & delete'}
           </Button>
           {toDelete && (
             <Link

@@ -101,4 +101,28 @@ test.describe('categories', () => {
       'Subscriptions',
     );
   });
+
+  test('TC-CAT-05 reassign: choose a category, transactions move, the old one is deleted', async ({
+    page,
+    request,
+  }) => {
+    const { email, add } = await apiRegister(request);
+    await add({ title: 'Lunch', amount: 100, category: 'Food Orders', txnDate: '2026-11-01' });
+    await add({ title: 'Dinner', amount: 200, category: 'Food Orders', txnDate: '2026-11-02' });
+    await openCategories(page, email);
+
+    await page.getByRole('button', { name: 'Delete Food Orders' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Category in use' });
+    await expect(dialog).toContainText('2 transactions');
+    await expect(dialog.getByRole('button', { name: 'Reassign & delete' })).toBeDisabled();
+    await dialog.getByLabel('Move everything to').selectOption({ label: 'Groceries' });
+    await dialog.getByRole('button', { name: 'Reassign & delete' }).click();
+    await expect(page.getByText(/Reassigned to "Groceries"/)).toBeVisible();
+
+    const list = page.getByRole('list', { name: 'expense categories' });
+    await expect(list).not.toContainText('Food Orders');
+    await expect(list.getByRole('listitem').filter({ hasText: 'Groceries' })).toContainText(
+      '2 transactions',
+    );
+  });
 });

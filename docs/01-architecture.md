@@ -96,5 +96,7 @@ client can use the server's notion of today (Add Transaction default date,
 "Current month" badge, month selector default).
 
 ## Deployment (Sprint 6)
-Client: static build on Vercel/Netlify. Server: Render/Railway running
-`prisma migrate deploy && node dist/server.js`. Managed Postgres with daily backups.
+Single container (see README "Deployment"): the Express API also serves the built client
+(`CLIENT_DIST`), so the SameSite=Strict refresh cookie is first-party. Host: Render/Railway/Fly
+running `prisma migrate deploy && node server/dist/server.js`. Managed Postgres with daily backups.
+A split static-client deployment is only valid on subdomains of one domain.

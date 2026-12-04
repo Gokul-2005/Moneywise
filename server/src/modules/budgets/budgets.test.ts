@@ -82,7 +82,7 @@ describe('GET /budgets reference figures (Sep 2026)', () => {
     });
   });
 
-  it('TC-BUD-03 returns unspent ₹3,742 and overspent ₹1,216 and no netted "left"', async () => {
+  it('D6 / TC-BUD-03 returns unspent ₹3,742 and overspent ₹1,216 and no netted "left"', async () => {
     const res = await request(app).get(`${api}?month=2026-09`).set(auth(demo));
     expect(res.body.summary.unspent).toBe(3742);
     expect(res.body.summary.overspent).toBe(1216);
@@ -90,7 +90,7 @@ describe('GET /budgets reference figures (Sep 2026)', () => {
     expect(res.body.summary).not.toHaveProperty('remaining');
   });
 
-  it('TC-BUD-04 isCurrentMonth is true only for November 2026 (today = 2026-11-11)', async () => {
+  it('D2 / TC-BUD-04 isCurrentMonth is true only for November 2026 (today = 2026-11-11)', async () => {
     const nov = await request(app).get(`${api}?month=2026-11`).set(auth(demo));
     const sep = await request(app).get(`${api}?month=2026-09`).set(auth(demo));
     expect(nov.body.isCurrentMonth).toBe(true);
@@ -101,7 +101,7 @@ describe('GET /budgets reference figures (Sep 2026)', () => {
     expect(def.body.isCurrentMonth).toBe(true);
   });
 
-  it('TC-BUD-05 INFO insight says "in rupees" and names Entertainment ₹1,900', async () => {
+  it('D5 / TC-BUD-05 INFO insight says "in rupees" and names Entertainment ₹1,900', async () => {
     const res = await request(app).get(`${api}?month=2026-09`).set(auth(demo));
     const info = res.body.insights.find((i: { level: string }) => i.level === 'info');
     expect(info.text).toBe(

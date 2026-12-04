@@ -4,6 +4,8 @@ import {
   type CategoryDto,
   type CreateCategoryInput,
   type PaletteResponse,
+  type ReassignCategoryInput,
+  type ReassignResult,
   type UpdateCategoryInput,
 } from '@moneywise/shared';
 import { AppError } from '../../utils/errors';
@@ -121,6 +123,64 @@ export async function remove(userId: string, id: string): Promise<void> {
     }
     throw err;
   }
+}
+
+/**
+ * Move every transaction, budget and bill from `id` to `input.toCategoryId` in ONE transaction
+ * (optionally deleting the source). Both must be the caller's and of the same type. A budget the
+ * target already has for the same month is merged: the two limits are added.
+ */
+export async function reassign(
+  userId: string,
+  id: string,
+  input: ReassignCategoryInput,
+): Promise<ReassignResult> {
+  const from = await findOwned(userId, id);
+  const to = await findOwned(userId, input.toCategoryId);
+  if (from.id === to.id)
+    throw new AppError(422, 'VALIDATION_ERROR', 'Choose a different category', [
+      { field: 'toCategoryId', message: 'Choose a different category' },
+    ]);
+  if (from.type !== to.type)
+    throw new AppError(409, 'CATEGORY_TYPE_MISMATCH', 'Pick a category of the same type', [
+      { field: 'toCategoryId', message: 'Pick a category of the same type' },
+    ]);
+
+  return prisma.$transaction(async (tx) => {
+    const transactions = (
+      await tx.transaction.updateMany({
+        where: { userId, categoryId: from.id },
+        data: { categoryId: to.id },
+      })
+    ).count;
+    const bills = (
+      await tx.bill.updateMany({
+        where: { userId, categoryId: from.id },
+        data: { categoryId: to.id },
+      })
+    ).count;
+
+    const budgets = await tx.budget.findMany({ where: { userId, categoryId: from.id } });
+    for (const b of budgets) {
+      const existing = await tx.budget.findUnique({
+        where: { userId_categoryId_month: { userId, categoryId: to.id, month: b.month } },
+      });
+      if (existing) {
+        await tx.budget.update({
+          where: { id: existing.id },
+          data: { limitPaise: existing.limitPaise + b.limitPaise },
+        });
+        await tx.budget.delete({ where: { id: b.id } });
+      } else {
+        await tx.budget.update({ where: { id: b.id }, data: { categoryId: to.id } });
+      }
+    }
+    if (input.deleteSource) await tx.category.delete({ where: { id: from.id } });
+    return {
+      moved: { transactions, budgets: budgets.length, bills },
+      deleted: input.deleteSource,
+    };
+  });
 }
 
 /** The 24-colour palette with the ones this user's categories already use flagged. */

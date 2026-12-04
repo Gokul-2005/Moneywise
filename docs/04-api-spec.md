@@ -65,6 +65,7 @@ CSV columns: `date,type,category,title,amount,note`.
 | POST | /categories | `{type, name, color(#RRGGBB), icon}` |
 | PUT | /categories/:id | type cannot change if in use |
 | DELETE | /categories/:id | 409 CATEGORY_IN_USE if referenced |
+| POST | /categories/:id/reassign | `{toCategoryId, deleteSource?:false}` → moves all transactions, budgets and bills to another category of the SAME type (else 409 `CATEGORY_TYPE_MISMATCH`; same id → 422); a budget the target already has for the month is merged (limits added). One transaction; `deleteSource` also deletes the emptied category. Returns `{moved:{transactions,budgets,bills}, deleted}`. Other user's category → 404. |
 | GET | /categories/palette | `{ colors: [{hex, used: boolean}] }` 24 colours, used ones flagged |
 
 ## Budgets

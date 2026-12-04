@@ -32,3 +32,11 @@ export function useDeleteCategory() {
     onSuccess: () => invalidateFinanceData(qc),
   });
 }
+export function useReassignCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, toCategoryId }: { id: string; toCategoryId: string }) =>
+      api.reassignCategory(id, { toCategoryId, deleteSource: true }),
+    onSuccess: () => invalidateFinanceData(qc),
+  });
+}

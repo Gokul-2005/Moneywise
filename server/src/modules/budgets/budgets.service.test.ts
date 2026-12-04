@@ -33,7 +33,7 @@ describe('budgetStatus (R5)', () => {
 });
 
 describe('budgetSummary (R6)', () => {
-  it('TC-BUD-03 reports unspent and overspent separately, never netted', () => {
+  it('D6 / TC-BUD-03 reports unspent and overspent separately, never netted', () => {
     const s = budgetSummary(SEP);
     expect(s).toEqual({
       budgetedPaise: 1050000,
@@ -61,7 +61,7 @@ describe('budgetSummary (R6)', () => {
 });
 
 describe('buildInsights (R7)', () => {
-  it('TC-BUD-05 INFO names the most-left category in rupees and counts every under-limit envelope', () => {
+  it('D5 / TC-BUD-05 INFO names the most-left category in rupees and counts every under-limit envelope', () => {
     const info = buildInsights(SEP).find((i) => i.level === 'info');
     expect(info?.text).toContain('₹3,742 unspent across 3 categories');
     expect(info?.text).toContain('Most left in rupees: Entertainment (₹1,900)');

@@ -2,6 +2,8 @@ import type {
   CategoryDto,
   CreateCategoryInput,
   PaletteResponse,
+  ReassignCategoryInput,
+  ReassignResult,
   UpdateCategoryInput,
 } from '@moneywise/shared';
 import { api } from './client';
@@ -24,4 +26,11 @@ export async function updateCategory(id: string, input: UpdateCategoryInput): Pr
 }
 export async function deleteCategory(id: string): Promise<void> {
   await api.delete(`/categories/${id}`);
+}
+export async function reassignCategory(
+  id: string,
+  input: Pick<ReassignCategoryInput, 'toCategoryId' | 'deleteSource'>,
+): Promise<ReassignResult> {
+  const { data } = await api.post<ReassignResult>(`/categories/${id}/reassign`, input);
+  return data;
 }

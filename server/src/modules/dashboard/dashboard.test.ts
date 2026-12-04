@@ -20,7 +20,7 @@ beforeAll(async () => {
 });
 
 describe('dashboard pure helpers', () => {
-  it('TC-DASH-03 breakdown: top 6 + Others always sums to 100.0', () => {
+  it('D8 / TC-DASH-03 breakdown: top 6 + Others always sums to 100.0', () => {
     const rows = Array.from({ length: 9 }, (_, i) => ({
       name: `C${i}`,
       color: '#000000',
@@ -106,7 +106,7 @@ describe('GET /dashboard/summary (reference seed, today = 2026-11-11)', () => {
     expect(by['2026-11']).toEqual({ month: '2026-11', income: 0, expenses: 0, net: 0 });
   });
 
-  it('TC-DASH-03 expense breakdown: top 6 + Others, matches docs/02 and sums to 100', async () => {
+  it('D8 / TC-DASH-03 expense breakdown: top 6 + Others, matches docs/02 and sums to 100', async () => {
     const res = await request(app).get(api).set(auth(demo));
     const rows = res.body.expenseBreakdown as { name: string; amount: number; pct: number }[];
     expect(rows.map((r) => [r.name, r.amount, r.pct])).toEqual([
@@ -127,7 +127,7 @@ describe('GET /dashboard/summary (reference seed, today = 2026-11-11)', () => {
     ]);
   });
 
-  it('TC-DASH-04 each widget payload key appears exactly once', async () => {
+  it('D9 / TC-DASH-04 each widget payload key appears exactly once', async () => {
     const res = await request(app).get(api).set(auth(demo));
     expect(Object.keys(res.body).sort()).toEqual(
       [

@@ -1,4 +1,8 @@
-import type { CreateCategoryInput, UpdateCategoryInput } from '@moneywise/shared';
+import type {
+  CreateCategoryInput,
+  ReassignCategoryInput,
+  UpdateCategoryInput,
+} from '@moneywise/shared';
 import type { RequestHandler } from 'express';
 import { userIdOf } from '../../middleware/requireAuth';
 import * as service from './service';
@@ -44,6 +48,16 @@ export const remove: RequestHandler = async (req, res, next) => {
   try {
     await service.remove(userIdOf(req), idOf(req.params));
     res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const reassign: RequestHandler = async (req, res, next) => {
+  try {
+    res.json(
+      await service.reassign(userIdOf(req), idOf(req.params), req.body as ReassignCategoryInput),
+    );
   } catch (err) {
     next(err);
   }

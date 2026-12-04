@@ -66,7 +66,7 @@ describe('bills list (APP_TODAY=2026-11-11)', () => {
     expect(dash.body.bills.nextDue).toHaveLength(3);
   });
 
-  it('TC-BILL-06 bills use real categories (Subscriptions)', async () => {
+  it('D7 / TC-BILL-06 bills use real categories (Subscriptions)', async () => {
     const body = await getBills();
     expect(body.items.every((b) => b.category.name === 'Subscriptions')).toBe(true);
   });
@@ -209,7 +209,7 @@ describe('pay a bill (R9)', () => {
 });
 
 describe('bill CRUD and scoping', () => {
-  it('TC-BILL-06 income / unknown categories are rejected', async () => {
+  it('D7 / TC-BILL-06 income / unknown categories are rejected', async () => {
     const body = {
       name: 'X',
       amount: 10,
