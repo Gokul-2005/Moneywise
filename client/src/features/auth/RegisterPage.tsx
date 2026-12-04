@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AuthLayout } from './AuthLayout';
 import { useAuth } from './AuthContext';
 import { applyServerError } from './serverErrors';
-import { TextField } from './TextField';
+import { TextField } from '../../components/TextField';
 
 export function RegisterPage() {
   const { register: signUp } = useAuth();

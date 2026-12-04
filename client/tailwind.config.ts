@@ -8,6 +8,8 @@ export default {
       colors: {
         primary: { DEFAULT: '#1F7A55', hover: '#17603F', soft: '#E8F5EE' },
         income: '#16A34A',
+        // Darker income green for TEXT: #16A34A is only 3.3:1 on white (docs/05 asks for 4.5:1).
+        'income-text': '#15803D',
         expense: '#DC2626',
         warning: '#F59E0B',
         info: '#3B82F6',

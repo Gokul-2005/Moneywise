@@ -6,6 +6,7 @@ import { pinoHttp } from 'pino-http';
 import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { authRoutes } from './modules/auth/routes';
+import { categoryRoutes } from './modules/categories/routes';
 import { healthRoutes } from './modules/health/routes';
 import { AppError } from './utils/errors';
 import { logger } from './utils/logger';
@@ -37,6 +38,7 @@ export function createApp(): Express {
   const api = express.Router();
   api.use('/health', healthRoutes());
   api.use('/auth', authRoutes());
+  api.use('/categories', categoryRoutes());
   app.use('/api/v1', api);
 
   app.use(notFoundHandler);
