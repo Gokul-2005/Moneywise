@@ -6,6 +6,7 @@ import { pinoHttp } from 'pino-http';
 import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { authRoutes } from './modules/auth/routes';
+import { budgetRoutes } from './modules/budgets/routes';
 import { categoryRoutes } from './modules/categories/routes';
 import { transactionRoutes } from './modules/transactions/routes';
 import { healthRoutes } from './modules/health/routes';
@@ -43,6 +44,7 @@ export function createApp(): Express {
   api.use('/auth', authRoutes());
   api.use('/categories', categoryRoutes());
   api.use('/transactions', transactionRoutes());
+  api.use('/budgets', budgetRoutes());
   app.use('/api/v1', api);
 
   app.use(notFoundHandler);
