@@ -11,7 +11,8 @@ Error body (always):
 { "error": { "code": "VALIDATION_ERROR", "message": "Invalid request",
              "details": [ { "field": "amount", "message": "Must be greater than 0" } ] } }
 ```
-Status codes: 200, 201, 204, 400, 401, 404 (also for other users' records),
+Status codes: 200, 201, 204, 400, 401, 403 (ORIGIN_NOT_ALLOWED — unknown `Origin` header),
+404 (also for other users' records),
 409 (DUPLICATE, CATEGORY_IN_USE, ALREADY_PAID, LINKED_TO_BILL_PAYMENT, EMAIL_TAKEN),
 422 (VALIDATION_ERROR, CATEGORY_TYPE_MISMATCH), 429 (RATE_LIMITED), 500 (INTERNAL — never leak stack).
 Lists: `?page=1&limit=25` → `{ "data": [...], "meta": { "total": 39, "page": 1, "limit": 25 } }`.
@@ -22,7 +23,7 @@ Lists: `?page=1&limit=25` → `{ "data": [...], "meta": { "total": 39, "page": 1
 | POST | /auth/register (public) | `{name, email, password(min 8)}` | 201 `{accessToken, user}` + refresh cookie; default categories seeded in same transaction |
 | POST | /auth/login (public, rate-limited) | `{email, password}` | 200 `{accessToken, user}` + cookie; 401 `INVALID_CREDENTIALS` (generic) |
 | POST | /auth/refresh (public) | cookie | 200 `{accessToken, user}` + rotated cookie; 401 `REFRESH_INVALID` |
-| POST | /auth/logout | cookie | 204, token revoked, cookie cleared |
+| POST | /auth/logout (public, cookie-authenticated) | cookie | 204 always (idempotent); the cookie's refresh token is revoked and the cookie cleared. No bearer token needed, so an expired access token never blocks sign-out. |
 | GET | /auth/me | – | `{id, name, email}` |
 | PUT | /auth/password | `{currentPassword, newPassword}` | 204; other sessions revoked; 401 if current wrong |
 

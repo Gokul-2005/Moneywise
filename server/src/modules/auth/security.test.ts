@@ -9,12 +9,9 @@ const app = createApp();
 const api = '/api/v1/auth';
 
 describe('authentication required', () => {
+  // (logout is deliberately absent: it is authenticated by the refresh cookie, not a bearer token.)
   it('TC-SEC-02 returns 401 without a token on every protected auth route', async () => {
-    const calls = [
-      request(app).get(`${api}/me`),
-      request(app).post(`${api}/logout`),
-      request(app).put(`${api}/password`).send({}),
-    ];
+    const calls = [request(app).get(`${api}/me`), request(app).put(`${api}/password`).send({})];
     for (const res of await Promise.all(calls)) {
       expect(res.status).toBe(401);
       expect(res.body.error.code).toBe('UNAUTHENTICATED');

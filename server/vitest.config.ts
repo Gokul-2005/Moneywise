@@ -10,6 +10,13 @@ export default defineConfig({
     setupFiles: ['src/test/setup.ts'],
     // All files share one Postgres database, so run them one at a time.
     fileParallelism: false,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.test.ts', 'src/test/**', 'src/server.ts', 'src/types/**'],
+      reporter: ['text', 'json-summary'],
+      reportsDirectory: 'coverage',
+    },
     testTimeout: 20_000,
     hookTimeout: 30_000,
     env: {

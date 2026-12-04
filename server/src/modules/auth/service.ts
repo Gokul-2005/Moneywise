@@ -114,11 +114,14 @@ export async function refresh(rawToken: string | undefined): Promise<AuthResult>
   });
 }
 
-/** Revoke the session's refresh token (idempotent). */
-export async function logout(userId: string, rawToken: string | undefined): Promise<void> {
+/**
+ * Revoke the session's refresh token. Idempotent: a missing, unknown or already
+ * revoked token is not an error (the caller is effectively signed out already).
+ */
+export async function logout(rawToken: string | undefined): Promise<void> {
   if (!rawToken) return;
   await prisma.refreshToken.updateMany({
-    where: { userId, tokenHash: sha256(rawToken), revokedAt: null },
+    where: { tokenHash: sha256(rawToken), revokedAt: null },
     data: { revokedAt: nowInstant() },
   });
 }

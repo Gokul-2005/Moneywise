@@ -8,6 +8,7 @@
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
+    "coverage": "vitest run --coverage",
     "postinstall": "prisma generate",
     "db:migrate": "dotenv -e ../.env -- prisma migrate dev",
     "db:migrate:deploy": "dotenv -e ../.env -- prisma migrate deploy",

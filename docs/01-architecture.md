@@ -42,7 +42,9 @@ moneywise/
 ```
 
 ## Request pipeline (server)
-`route → validate(zodSchema) → requireAuth → controller → service → prisma`
+`route → requireAuth → validate(zodSchema) → controller → service → prisma`
+(public routes skip `requireAuth`). Authentication runs BEFORE validation so an
+unauthenticated caller always gets 401, never a 422 that describes the request shape.
 - Controllers: parse req, call service, shape response. No maths.
 - Services: all rules from docs/02. Pure helpers exported for unit tests.
 - Errors: throw `new AppError(status, code, message?, details?)`; central
@@ -51,6 +53,10 @@ moneywise/
 ## Middleware order (app.ts)
 helmet → cors({ origin: CLIENT_ORIGIN, credentials: true }) → express.json({limit:'1mb'})
 → cookieParser → pino-http → `/api/v1` routes → 404 → errorHandler
+
+CORS: a request carrying an `Origin` header other than `CLIENT_ORIGIN` is rejected
+outright with 403 `ORIGIN_NOT_ALLOWED` (no CORS headers). Requests with no `Origin`
+(curl, server-to-server, same-origin GET) are allowed.
 
 ## Auth
 - bcrypt cost 12 (`BCRYPT_COST`).

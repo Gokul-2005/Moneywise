@@ -62,7 +62,7 @@ export const refresh: RequestHandler = async (req, res, next) => {
 
 export const logout: RequestHandler = async (req, res, next) => {
   try {
-    await service.logout(userIdOf(req), refreshCookieOf(req));
+    await service.logout(refreshCookieOf(req));
     clearRefreshCookie(res);
     res.status(204).end();
   } catch (err) {

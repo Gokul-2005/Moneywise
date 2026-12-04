@@ -299,6 +299,78 @@ describe('POST /auth/logout', () => {
       .set('Cookie', u.cookie);
     expect((await request(app).post(`${api}/refresh`).set('Cookie', otherCookie)).status).toBe(200);
   });
+
+  it('TC-AUTH-08 works from the refresh cookie alone, with no bearer token', async () => {
+    const u = await registerUser(app);
+    const res = await request(app).post(`${api}/logout`).set('Cookie', u.cookie);
+
+    expect(res.status).toBe(204);
+    expect(res.text).toBe('');
+    expect(setCookieOf(res)).toMatch(/^mw_refresh=;/);
+    expect(setCookieOf(res)).toMatch(/Expires=Thu, 01 Jan 1970/);
+
+    // The token row is revoked in the database…
+    const raw = u.cookie.split('=')[1] as string;
+    const row = await prisma.refreshToken.findFirstOrThrow({ where: { tokenHash: sha256(raw) } });
+    expect(row.revokedAt).toBeInstanceOf(Date);
+    // …so it can no longer be used to refresh.
+    const after = await request(app).post(`${api}/refresh`).set('Cookie', u.cookie);
+    expect(after.status).toBe(401);
+    expect(after.body.error.code).toBe('REFRESH_INVALID');
+  });
+
+  it('TC-AUTH-08 an expired or garbage access token cannot block signing out', async () => {
+    const expiredUser = await registerUser(app);
+    const expired = jwt.sign({}, env.JWT_ACCESS_SECRET, {
+      subject: expiredUser.user.id,
+      expiresIn: -10,
+    });
+    const r1 = await request(app)
+      .post(`${api}/logout`)
+      .set('Authorization', `Bearer ${expired}`)
+      .set('Cookie', expiredUser.cookie);
+    expect(r1.status).toBe(204);
+    expect(
+      (await request(app).post(`${api}/refresh`).set('Cookie', expiredUser.cookie)).status,
+    ).toBe(401);
+
+    const garbageUser = await registerUser(app);
+    const r2 = await request(app)
+      .post(`${api}/logout`)
+      .set('Authorization', 'Bearer not-a-jwt')
+      .set('Cookie', garbageUser.cookie);
+    expect(r2.status).toBe(204);
+    expect(
+      (await request(app).post(`${api}/refresh`).set('Cookie', garbageUser.cookie)).status,
+    ).toBe(401);
+  });
+
+  it('TC-AUTH-08 is idempotent: no cookie, unknown cookie or a repeat all give 204', async () => {
+    const none = await request(app).post(`${api}/logout`);
+    expect(none.status).toBe(204);
+    expect(setCookieOf(none)).toMatch(/^mw_refresh=;/);
+
+    const unknown = await request(app)
+      .post(`${api}/logout`)
+      .set('Cookie', `mw_refresh=${'0'.repeat(64)}`);
+    expect(unknown.status).toBe(204);
+
+    const u = await registerUser(app);
+    expect((await request(app).post(`${api}/logout`).set('Cookie', u.cookie)).status).toBe(204);
+    expect((await request(app).post(`${api}/logout`).set('Cookie', u.cookie)).status).toBe(204);
+  });
+
+  it('TC-AUTH-08 only revokes the presented token, never another user’s sessions', async () => {
+    const a = await registerUser(app);
+    const b = await registerUser(app);
+
+    await request(app).post(`${api}/logout`).set('Cookie', a.cookie);
+
+    expect((await request(app).post(`${api}/refresh`).set('Cookie', b.cookie)).status).toBe(200);
+    expect(
+      await prisma.refreshToken.count({ where: { userId: b.user.id, revokedAt: { not: null } } }),
+    ).toBe(1); // only the one rotated by that refresh, not by A's logout
+  });
 });
 
 describe('GET /auth/me', () => {
