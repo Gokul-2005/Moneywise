@@ -137,3 +137,76 @@ export const dashboard = (over: Partial<DashboardSummaryDto> = {}): DashboardSum
   bills: { nextDue: [], totalUnpaid: 0, overdueCount: 0 },
   ...over,
 });
+
+// ---- Sprint 4: bills + goals (rupees, as the API returns them) ----
+import type { BillDto, BillsResponse, GoalDto, GoalsResponse } from '@moneywise/shared';
+
+const SUBS = {
+  id: '00000000-0000-4000-8000-0000000000b1',
+  name: 'Subscriptions',
+  color: '#0EA5E9',
+  icon: 'repeat',
+};
+
+export const bill = (over: Partial<BillDto> = {}): BillDto => ({
+  id: '20000000-0000-4000-8000-000000000001',
+  name: 'Airtel Wifi Bill',
+  category: SUBS,
+  amount: 883,
+  frequency: 'MONTHLY',
+  nextDueDate: '2026-10-17',
+  reminderDays: 3,
+  isActive: true,
+  status: 'OVERDUE',
+  daysToDue: -25,
+  lastPayment: null,
+  isPaid: false,
+  ...over,
+});
+
+export const SEED_BILLS: BillsResponse = {
+  items: [
+    bill({
+      id: '20000000-0000-4000-8000-000000000002',
+      name: 'Mobile Recharge',
+      amount: 600,
+      nextDueDate: '2026-10-06',
+      daysToDue: -36,
+    }),
+    bill(),
+    bill({ id: '20000000-0000-4000-8000-000000000003', name: 'Netflix', amount: 500 }),
+  ],
+  counts: { all: 3, OVERDUE: 3, DUE_SOON: 0, UPCOMING: 0, PAID: 0 },
+  summary: { overdue: 3, dueSoon: 0, paidThisMonth: 0, totalUnpaid: 1983 },
+};
+
+export const goal = (over: Partial<GoalDto> = {}): GoalDto => ({
+  id: '30000000-0000-4000-8000-000000000001',
+  name: 'Bike Down Payment',
+  goalType: 'Vehicle',
+  icon: 'bike',
+  target: 100000,
+  saved: 0,
+  remaining: 100000,
+  progressPct: 0,
+  targetDate: '2026-12-31',
+  daysLeft: 50,
+  requiredPerMonth: 60000,
+  status: 'AT_RISK',
+  contributionCount: 0,
+  completedAt: null,
+  ...over,
+});
+
+export const SEED_GOALS: GoalsResponse = {
+  items: [goal()],
+  counts: { all: 1, COMPLETED: 0, OVERDUE: 0, DUE_SOON: 0, AT_RISK: 1, ON_TRACK: 0 },
+  summary: {
+    totalSaved: 0,
+    totalTarget: 100000,
+    active: 1,
+    completed: 0,
+    needsAttention: 1,
+    avgMonthlySavings: 25295.33,
+  },
+};

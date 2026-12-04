@@ -9,13 +9,22 @@ interface Props {
   children: ReactNode;
   /** Tailwind max-width class. */
   width?: string;
+  /** `right` renders a side drawer (same focus handling). */
+  placement?: 'center' | 'right';
 }
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 /** Accessible dialog: labelled, traps Tab, closes on Esc / backdrop, restores focus on close. */
-export function Modal({ open, title, onClose, children, width = 'max-w-md' }: Props) {
+export function Modal({
+  open,
+  title,
+  onClose,
+  children,
+  width = 'max-w-md',
+  placement = 'center',
+}: Props) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -68,7 +77,9 @@ export function Modal({ open, title, onClose, children, width = 'max-w-md' }: Pr
   if (!open) return null;
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4"
+      className={`fixed inset-0 z-50 flex overflow-y-auto bg-slate-900/60 ${
+        placement === 'right' ? 'justify-end' : 'items-center justify-center p-4'
+      }`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -79,7 +90,9 @@ export function Modal({ open, title, onClose, children, width = 'max-w-md' }: Pr
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`my-auto w-full ${width} rounded-card bg-surface p-6 shadow-xl`}
+        className={`w-full ${width} bg-surface p-6 shadow-xl ${
+          placement === 'right' ? 'min-h-full overflow-y-auto' : 'my-auto rounded-card'
+        }`}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 id={titleId} className="text-card-title">

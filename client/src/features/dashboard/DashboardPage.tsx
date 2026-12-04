@@ -389,7 +389,6 @@ function SummaryEmpty({ icon: Icon, children }: { icon: typeof Target; children:
   );
 }
 
-// Sprint 4 fills these from the goals and bills modules; the API returns placeholders until then.
 function GoalsWidget({ goals }: { goals: DashboardSummaryDto['goals'] }) {
   return (
     <Card>

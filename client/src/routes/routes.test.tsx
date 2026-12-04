@@ -2,19 +2,23 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as authApi from '../api/auth';
+import * as billsApi from '../api/bills';
 import * as budgetsApi from '../api/budgets';
 import * as categoriesApi from '../api/categories';
 import * as dashboardApi from '../api/dashboard';
+import * as goalsApi from '../api/goals';
 import * as healthApi from '../api/health';
 import * as transactionsApi from '../api/transactions';
 import { NAV_ITEMS } from '../lib/constants';
-import { dashboard, NOV_BUDGET } from '../test/fixtures';
+import { dashboard, NOV_BUDGET, SEED_BILLS, SEED_GOALS } from '../test/fixtures';
 import { apiError, renderApp, TEST_SESSION } from '../test/utils';
 
 vi.mock('../api/auth');
+vi.mock('../api/bills');
 vi.mock('../api/budgets');
 vi.mock('../api/categories');
 vi.mock('../api/dashboard');
+vi.mock('../api/goals');
 vi.mock('../api/health');
 vi.mock('../api/transactions');
 const mocked = vi.mocked(authApi);
@@ -27,6 +31,8 @@ beforeEach(() => {
   vi.mocked(categoriesApi.listCategories).mockResolvedValue([]);
   vi.mocked(dashboardApi.getDashboardSummary).mockResolvedValue(dashboard());
   vi.mocked(budgetsApi.getBudgets).mockResolvedValue(NOV_BUDGET);
+  vi.mocked(billsApi.getBills).mockResolvedValue(SEED_BILLS);
+  vi.mocked(goalsApi.getGoals).mockResolvedValue(SEED_GOALS);
   vi.mocked(categoriesApi.getPalette).mockResolvedValue({ colors: [] });
   vi.mocked(healthApi.getHealth).mockResolvedValue({ api: 'ok', db: 'ok', today: '2026-11-11' });
   vi.mocked(transactionsApi.listTransactions).mockResolvedValue({
