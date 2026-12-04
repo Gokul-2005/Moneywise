@@ -2,9 +2,12 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as authApi from '../../api/auth';
+import * as dashboardApi from '../../api/dashboard';
+import { dashboard } from '../../test/fixtures';
 import { apiError, renderApp, TEST_SESSION } from '../../test/utils';
 
 vi.mock('../../api/auth');
+vi.mock('../../api/dashboard');
 const mocked = vi.mocked(authApi);
 
 beforeEach(() => {
@@ -13,6 +16,7 @@ beforeEach(() => {
   mocked.restoreSession.mockRejectedValue(apiError(401, 'REFRESH_INVALID'));
   mocked.logout.mockResolvedValue();
   mocked.me.mockResolvedValue(TEST_SESSION.user);
+  vi.mocked(dashboardApi.getDashboardSummary).mockResolvedValue(dashboard());
 });
 
 describe('Register page', () => {

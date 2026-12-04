@@ -2,14 +2,19 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as authApi from '../api/auth';
+import * as budgetsApi from '../api/budgets';
 import * as categoriesApi from '../api/categories';
+import * as dashboardApi from '../api/dashboard';
 import * as healthApi from '../api/health';
 import * as transactionsApi from '../api/transactions';
 import { NAV_ITEMS } from '../lib/constants';
+import { dashboard, NOV_BUDGET } from '../test/fixtures';
 import { apiError, renderApp, TEST_SESSION } from '../test/utils';
 
 vi.mock('../api/auth');
+vi.mock('../api/budgets');
 vi.mock('../api/categories');
+vi.mock('../api/dashboard');
 vi.mock('../api/health');
 vi.mock('../api/transactions');
 const mocked = vi.mocked(authApi);
@@ -20,6 +25,8 @@ beforeEach(() => {
   mocked.me.mockResolvedValue(TEST_SESSION.user);
   // Pages that load data get empty-but-valid responses (no real network in unit tests).
   vi.mocked(categoriesApi.listCategories).mockResolvedValue([]);
+  vi.mocked(dashboardApi.getDashboardSummary).mockResolvedValue(dashboard());
+  vi.mocked(budgetsApi.getBudgets).mockResolvedValue(NOV_BUDGET);
   vi.mocked(categoriesApi.getPalette).mockResolvedValue({ colors: [] });
   vi.mocked(healthApi.getHealth).mockResolvedValue({ api: 'ok', db: 'ok', today: '2026-11-11' });
   vi.mocked(transactionsApi.listTransactions).mockResolvedValue({
@@ -85,10 +92,10 @@ describe('App shell', () => {
   });
 
   it.each(NAV_ITEMS.map((i) => [i.label, i.to] as const))(
-    'has an (empty) %s page at %s',
+    'has a %s page at %s',
     async (_label, to) => {
       renderApp(to);
-      // Each page has exactly one h1 and an empty state, no data yet.
+      // Each page has exactly one h1.
       expect(await screen.findAllByRole('heading', { level: 1 })).toHaveLength(1);
     },
   );

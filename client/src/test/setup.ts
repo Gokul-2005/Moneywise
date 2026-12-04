@@ -41,3 +41,12 @@ for (const name of ['localStorage', 'sessionStorage'] as const) {
     Object.defineProperty(globalThis, name, { configurable: true, value: new MemoryStorage() });
   }
 }
+
+/** Recharts' ResponsiveContainer needs ResizeObserver, which jsdom does not provide. */
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  };
+}
