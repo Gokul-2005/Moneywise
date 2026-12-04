@@ -1,0 +1,15 @@
+node_modules
+dist
+build
+coverage
+playwright-report
+test-results
+package-lock.json
+server/prisma/migrations
+reference-screens
+seed
+docs
+.claude
+CLAUDE.md
+README.md
+PROGRESS.md

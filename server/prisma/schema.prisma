@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TxnType {
+  INCOME
+  EXPENSE
+}
+
+enum TxnSource {
+  MANUAL
+  CSV
+  BILL
+}
+
+enum Frequency {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  ONE_TIME
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  name          String         @db.VarChar(80)
+  email         String         @unique @db.VarChar(160)
+  passwordHash  String         @map("password_hash") @db.VarChar(100)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  refreshTokens RefreshToken[]
+  categories    Category[]
+  transactions  Transaction[]
+  budgets       Budget[]
+  bills         Bill[]
+  goals         Goal[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @map("token_hash") @db.VarChar(128)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@map("refresh_tokens")
+}
+
+model Category {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @map("user_id") @db.Uuid
+  type         TxnType
+  name         String        @db.VarChar(50)
+  color        String        @db.Char(7)
+  icon         String        @default("tag") @db.VarChar(40)
+  isDefault    Boolean       @default(false) @map("is_default")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budgets      Budget[]
+  bills        Bill[]
+
+  @@unique([userId, type, name])
+  @@map("categories")
+}
+
+model Transaction {
+  id          String       @id @default(uuid()) @db.Uuid
+  userId      String       @map("user_id") @db.Uuid
+  categoryId  String       @map("category_id") @db.Uuid
+  type        TxnType
+  title       String       @db.VarChar(120)
+  amountPaise Int          @map("amount_paise")
+  txnDate     DateTime     @map("txn_date") @db.Date
+  note        String?
+  source      TxnSource    @default(MANUAL)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  billPayment BillPayment?
+
+  @@index([userId, txnDate])
+  @@map("transactions")
+}
+
+model Budget {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  month      DateTime @db.Date
+  limitPaise Int      @map("limit_paise")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, categoryId, month])
+  @@map("budgets")
+}
+
+model Bill {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @map("user_id") @db.Uuid
+  categoryId   String        @map("category_id") @db.Uuid
+  name         String        @db.VarChar(80)
+  amountPaise  Int           @map("amount_paise")
+  frequency    Frequency
+  nextDueDate  DateTime      @map("next_due_date") @db.Date
+  reminderDays Int           @default(3) @map("reminder_days") @db.SmallInt
+  isActive     Boolean       @default(true) @map("is_active")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  payments     BillPayment[]
+
+  @@map("bills")
+}
+
+model BillPayment {
+  id            String      @id @default(uuid()) @db.Uuid
+  billId        String      @map("bill_id") @db.Uuid
+  transactionId String      @unique @map("transaction_id") @db.Uuid
+  cycleDueDate  DateTime    @map("cycle_due_date") @db.Date
+  paidOn        DateTime    @map("paid_on") @db.Date
+  amountPaise   Int         @map("amount_paise")
+  bill          Bill        @relation(fields: [billId], references: [id], onDelete: Cascade)
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  @@unique([billId, cycleDueDate])
+  @@map("bill_payments")
+}
+
+model Goal {
+  id            String             @id @default(uuid()) @db.Uuid
+  userId        String             @map("user_id") @db.Uuid
+  name          String             @db.VarChar(80)
+  goalType      String?            @map("goal_type") @db.VarChar(40)
+  targetPaise   Int                @map("target_paise")
+  targetDate    DateTime           @map("target_date") @db.Date
+  icon          String?            @db.VarChar(40)
+  completedAt   DateTime?          @map("completed_at") @db.Timestamptz
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions GoalContribution[]
+
+  @@map("goals")
+}
+
+model GoalContribution {
+  id            String   @id @default(uuid()) @db.Uuid
+  goalId        String   @map("goal_id") @db.Uuid
+  amountPaise   Int      @map("amount_paise")
+  contributedOn DateTime @map("contributed_on") @db.Date
+  note          String?  @db.VarChar(200)
+  goal          Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@map("goal_contributions")
+}

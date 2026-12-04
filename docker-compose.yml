@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: moneywise-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: moneywise
+      POSTGRES_PASSWORD: moneywise
+      POSTGRES_DB: moneywise
+    ports:
+      - '5432:5432'
+    volumes:
+      - moneywise_pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U moneywise -d moneywise']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  moneywise_pgdata:

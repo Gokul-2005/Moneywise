@@ -1,0 +1,45 @@
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express, { type Express } from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { env } from './config/env';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { authRoutes } from './modules/auth/routes';
+import { healthRoutes } from './modules/health/routes';
+import { AppError } from './utils/errors';
+import { logger } from './utils/logger';
+
+/** Build the Express app. A factory so tests get isolated instances (e.g. rate-limit stores). */
+export function createApp(): Express {
+  const app = express();
+  app.disable('x-powered-by');
+  // Behind Render/Railway's proxy the client IP comes from X-Forwarded-For (needed for rate limiting).
+  if (env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
+  // Order per docs/01: helmet → cors → json → cookieParser → pino-http → routes → 404 → errorHandler
+  app.use(helmet());
+  app.use(
+    cors({
+      // Requests that carry an Origin other than CLIENT_ORIGIN are rejected outright (403),
+      // not merely left without CORS headers. No Origin (curl, server-to-server) is allowed.
+      origin: (origin, callback) => {
+        if (!origin || origin === env.CLIENT_ORIGIN) return callback(null, true);
+        callback(new AppError(403, 'ORIGIN_NOT_ALLOWED', 'Origin not allowed'));
+      },
+      credentials: true,
+    }),
+  );
+  app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
+  app.use(pinoHttp({ logger }));
+
+  const api = express.Router();
+  api.use('/health', healthRoutes());
+  api.use('/auth', authRoutes());
+  app.use('/api/v1', api);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}

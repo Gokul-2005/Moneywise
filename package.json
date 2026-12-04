@@ -1,0 +1,53 @@
+{
+  "name": "moneywise",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MoneyWise — full-stack personal finance app",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w @moneywise/server\" \"npm run dev -w @moneywise/client\"",
+    "build": "npm run build -w @moneywise/client",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:verbose": "npm run test --workspaces --if-present -- --reporter=verbose",
+    "test:e2e": "playwright test",
+    "db:migrate": "npm run db:migrate -w @moneywise/server",
+    "db:seed": "npm run db:seed -w @moneywise/server",
+    "db:seed:reference": "npm run db:seed:reference -w @moneywise/server",
+    "guardrails": "bash scripts/guardrails.sh",
+    "prepare": "husky || true"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix --max-warnings 0",
+      "prettier --write"
+    ],
+    "*.{json,md,css,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.14.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.2.11",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.2"
+  }
+}

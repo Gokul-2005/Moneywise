@@ -1,0 +1,355 @@
+{
+  "_comment": "Reference dataset for MoneyWise. Amounts in rupees. Load for the seeded demo user AFTER default categories. Expected figures: docs/02-business-rules.md",
+  "user": {
+    "name": "Demo User",
+    "email": "demo@moneywise.test",
+    "password": "Demo@12345"
+  },
+  "extraCategories": [
+    {
+      "type": "EXPENSE",
+      "name": "Amma",
+      "color": "#F43F5E",
+      "icon": "heart"
+    },
+    {
+      "type": "EXPENSE",
+      "name": "Instamart",
+      "color": "#6366F1",
+      "icon": "package"
+    }
+  ],
+  "transactions": [
+    {
+      "txnDate": "2026-09-01",
+      "type": "INCOME",
+      "category": "Salary",
+      "title": "Sep Salary",
+      "amount": 58881
+    },
+    {
+      "txnDate": "2026-09-01",
+      "type": "EXPENSE",
+      "category": "Housing",
+      "title": "House Rent",
+      "amount": 6500
+    },
+    {
+      "txnDate": "2026-09-01",
+      "type": "EXPENSE",
+      "category": "Groceries",
+      "title": "Milk",
+      "amount": 60
+    },
+    {
+      "txnDate": "2026-09-02",
+      "type": "EXPENSE",
+      "category": "Amma",
+      "title": "Money sent to Amma",
+      "amount": 20000
+    },
+    {
+      "txnDate": "2026-09-02",
+      "type": "EXPENSE",
+      "category": "Food Orders",
+      "title": "Swiggy Dinner",
+      "amount": 289
+    },
+    {
+      "txnDate": "2026-09-03",
+      "type": "EXPENSE",
+      "category": "Transportation",
+      "title": "Metro Card Recharge",
+      "amount": 500
+    },
+    {
+      "txnDate": "2026-09-03",
+      "type": "EXPENSE",
+      "category": "Groceries",
+      "title": "Vegetables",
+      "amount": 120
+    },
+    {
+      "txnDate": "2026-09-04",
+      "type": "EXPENSE",
+      "category": "Transportation",
+      "title": "Uber to Office",
+      "amount": 455
+    },
+    {
+      "txnDate": "2026-09-04",
+      "type": "EXPENSE",
+      "category": "Food Orders",
+      "title": "Zomato Lunch",
+      "amount": 245
+    },
+    {
+      "txnDate": "2026-09-05",
+      "type": "EXPENSE",
+      "category": "Housing",
+      "title": "Apartment Maintenance",
+      "amount": 857
+    },
+    {
+      "txnDate": "2026-09-05",
+      "type": "EXPENSE",
+      "category": "Groceries",
+      "title": "Fruits",
+      "amount": 95
+    },
+    {
+      "txnDate": "2026-09-05",
+      "type": "EXPENSE",
+      "category": "Utilities",
+      "title": "Electricity Bill",
+      "amount": 1150
+    },
+    {
+      "txnDate": "2026-09-06",
+      "type": "EXPENSE",
+      "category": "Food Orders",
+      "title": "Swiggy Biryani",
+      "amount": 310
+    },
+    {
+      "txnDate": "2026-09-06",
+      "type": "EXPENSE",
+      "category": "Groceries",
+      "title": "Bread and Eggs",
+      "amount": 70
+    },
+    {
+      "txnDate": "2026-09-06",
+      "type": "EXPENSE",
+      "category": "Utilities",
+      "title": "Water Bill",
+      "amount": 300
+    },
+    {
+      "txnDate": "2026-09-07",
+      "type": "EXPENSE",
+      "category": "Food Orders",
+      "title": "Domino's Pizza",
+      "amount": 199
+    },
+    {
+      "txnDate": "2026-09-07",
+      "type": "EXPENSE",
+      "category": "Utilities",
+      "title": "Gas Cylinder",
+      "amount": 479
+    },
+    {
+      "txnDate": "2026-09-07",
+      "type": "EXPENSE",
+      "category": "Shopping",
+      "title": "Notebook and Pens",
+      "amount": 120
+    },
+    {
+      "txnDate": "2026-09-08",
+      "type": "EXPENSE",
+      "category": "Transportation",
+      "title": "Bike Fuel",
+      "amount": 1000
+    },
+    {
+      "txnDate": "2026-09-08",
+      "type": "EXPENSE",
+      "category": "Groceries",
+      "title": "Curd",
+      "amount": 40
+    },
+    {
+      "txnDate": "2026-09-08",
+      "type": "EXPENSE",
+      "category": "Food & Dining",
+      "title": "Coffee",
+      "amount": 80
+    },
+    {
+      "txnDate": "2026-09-09",
+      "type": "EXPENSE",
+      "category": "Food Orders",
+      "title": "Tea and Snacks",
+      "amount": 78
+    },
+    {
+      "txnDate": "2026-09-09",
+      "type": "EXPENSE",
+      "category": "Groceries",
+      "title": "Biscuits",
+      "amount": 36
+    },
+    {
+      "txnDate": "2026-09-09",
+      "type": "EXPENSE",
+      "category": "Healthcare",
+      "title": "Pharmacy",
+      "amount": 210
+    },
+    {
+      "txnDate": "2026-09-10",
+      "type": "EXPENSE",
+      "category": "Transportation",
+      "title": "Train Ticket to Hometown",
+      "amount": 1200
+    },
+    {
+      "txnDate": "2026-09-10",
+      "type": "EXPENSE",
+      "category": "Groceries",
+      "title": "Tea Powder",
+      "amount": 40
+    },
+    {
+      "txnDate": "2026-09-10",
+      "type": "EXPENSE",
+      "category": "Education",
+      "title": "Online Course Fee",
+      "amount": 100
+    },
+    {
+      "txnDate": "2026-09-11",
+      "type": "EXPENSE",
+      "category": "Food Orders",
+      "title": "Zomato Breakfast",
+      "amount": 90
+    },
+    {
+      "txnDate": "2026-09-11",
+      "type": "EXPENSE",
+      "category": "Instamart",
+      "title": "Instamart Order",
+      "amount": 175
+    },
+    {
+      "txnDate": "2026-09-12",
+      "type": "EXPENSE",
+      "category": "Transportation",
+      "title": "Petrol for Gautham Car for coimbatore",
+      "amount": 1000
+    },
+    {
+      "txnDate": "2026-09-12",
+      "type": "EXPENSE",
+      "category": "Food Orders",
+      "title": "Food Expense in Coimbatore with Friends",
+      "amount": 2500
+    },
+    {
+      "txnDate": "2026-09-12",
+      "type": "EXPENSE",
+      "category": "Groceries",
+      "title": "Groceries in Hometown",
+      "amount": 296
+    },
+    {
+      "txnDate": "2026-09-12",
+      "type": "EXPENSE",
+      "category": "Healthcare",
+      "title": "Hair Cut",
+      "amount": 170
+    },
+    {
+      "txnDate": "2026-09-13",
+      "type": "EXPENSE",
+      "category": "Food Orders",
+      "title": "Merry World snacks",
+      "amount": 505
+    },
+    {
+      "txnDate": "2026-09-13",
+      "type": "EXPENSE",
+      "category": "Entertainment",
+      "title": "Theater Snacks",
+      "amount": 550
+    },
+    {
+      "txnDate": "2026-09-13",
+      "type": "EXPENSE",
+      "category": "Entertainment",
+      "title": "Movie Ticket",
+      "amount": 550
+    },
+    {
+      "txnDate": "2026-09-14",
+      "type": "EXPENSE",
+      "category": "Transportation",
+      "title": "Travel from Komarapalayam to Chennai",
+      "amount": 2500
+    },
+    {
+      "txnDate": "2026-09-15",
+      "type": "EXPENSE",
+      "category": "Groceries",
+      "title": "Split Expense Sent to Akash",
+      "amount": 1726
+    },
+    {
+      "txnDate": "2026-10-01",
+      "type": "INCOME",
+      "category": "Salary",
+      "title": "Oct Salary",
+      "amount": 61600
+    }
+  ],
+  "budgets": [
+    {
+      "category": "Food Orders",
+      "month": "2026-09",
+      "limit": 3000
+    },
+    {
+      "category": "Groceries",
+      "month": "2026-09",
+      "limit": 3000
+    },
+    {
+      "category": "Entertainment",
+      "month": "2026-09",
+      "limit": 3000
+    },
+    {
+      "category": "Instamart",
+      "month": "2026-09",
+      "limit": 1500
+    }
+  ],
+  "bills": [
+    {
+      "name": "Mobile Recharge",
+      "category": "Subscriptions",
+      "amount": 600,
+      "frequency": "MONTHLY",
+      "nextDueDate": "2026-10-06",
+      "reminderDays": 3
+    },
+    {
+      "name": "Airtel Wifi Bill",
+      "category": "Subscriptions",
+      "amount": 883,
+      "frequency": "MONTHLY",
+      "nextDueDate": "2026-10-17",
+      "reminderDays": 3
+    },
+    {
+      "name": "Netflix",
+      "category": "Subscriptions",
+      "amount": 500,
+      "frequency": "MONTHLY",
+      "nextDueDate": "2026-10-17",
+      "reminderDays": 3
+    }
+  ],
+  "goals": [
+    {
+      "name": "Bike Down Payment",
+      "goalType": "Vehicle",
+      "icon": "bike",
+      "target": 100000,
+      "targetDate": "2026-12-31",
+      "contributions": []
+    }
+  ]
+}
