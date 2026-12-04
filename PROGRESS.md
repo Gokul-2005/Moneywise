@@ -35,7 +35,7 @@ Matrix coverage so far: **64 of 78** IDs have a test, all passing. Remaining: Sp
 **Confirmed by the user (2026-12-05):**
 1. `totalUnpaid` = amounts of active bills that are OVERDUE or DUE_SOON (Upcoming excluded).
 
-**Still open — docs silent, my choice (please confirm):**
+**Confirmed by the user (2026-12-05), docs silent:**
 2. **ALREADY_PAID semantics:** paying advances the due date, so the same cycle can only be paid twice if the due date is edited back or two requests race; both → 409. A paid ONE_TIME bill (inactive) also answers 409.
 3. **Paid tab / card:** inactive bills, or bills whose latest payment is in today's calendar month. A bill paid this month can also appear in Upcoming/Due Soon (its status stays date-derived); the "Paid" stat card equals the Paid tab count.
 4. **Goal withdrawals** (negative contributions) may not take saved below ₹0 → 422. Zero amount rejected.
@@ -44,7 +44,7 @@ Matrix coverage so far: **64 of 78** IDs have a test, all passing. Remaining: Sp
 7. Date arithmetic lives in `shared/dates.ts` (UTC, same clamp as date-fns `addMonths`) because `guardrails.sh` forbids `new Date()` in services and date-fns would drift with the machine timezone.
 
 ### Open questions
-- Sprint 4 decisions 2–7 above, plus earlier unconfirmed decisions (Sprint 1: 3–7, 9–11; Sprint 2: 4–10; Sprint 3: 5–9).
+- Earlier unconfirmed decisions (Sprint 1: 3–7, 9–11; Sprint 2: 4–10; Sprint 3: 5–9).
 
 ## Sprint 3 — Budget & Dashboard
 
