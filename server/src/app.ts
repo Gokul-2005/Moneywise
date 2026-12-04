@@ -7,6 +7,7 @@ import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { authRoutes } from './modules/auth/routes';
 import { categoryRoutes } from './modules/categories/routes';
+import { transactionRoutes } from './modules/transactions/routes';
 import { healthRoutes } from './modules/health/routes';
 import { AppError } from './utils/errors';
 import { logger } from './utils/logger';
@@ -29,6 +30,8 @@ export function createApp(): Express {
         callback(new AppError(403, 'ORIGIN_NOT_ALLOWED', 'Origin not allowed'));
       },
       credentials: true,
+      // The client reads the server-chosen CSV filename from Content-Disposition.
+      exposedHeaders: ['Content-Disposition'],
     }),
   );
   app.use(express.json({ limit: '1mb' }));
@@ -39,6 +42,7 @@ export function createApp(): Express {
   api.use('/health', healthRoutes());
   api.use('/auth', authRoutes());
   api.use('/categories', categoryRoutes());
+  api.use('/transactions', transactionRoutes());
   app.use('/api/v1', api);
 
   app.use(notFoundHandler);
