@@ -16,7 +16,7 @@ import * as service from './service';
 const idOf = (p: Record<string, string | undefined>): string => p.id as string;
 
 /** Rupees ↔ paise happens here, at the API boundary (CLAUDE.md rule 1). */
-function toDto(r: service.TransactionRow): TransactionDto {
+export function toDto(r: service.TransactionRow): TransactionDto {
   return {
     id: r.id,
     type: r.type,

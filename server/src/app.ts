@@ -8,6 +8,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { authRoutes } from './modules/auth/routes';
 import { budgetRoutes } from './modules/budgets/routes';
 import { categoryRoutes } from './modules/categories/routes';
+import { dashboardRoutes } from './modules/dashboard/routes';
 import { transactionRoutes } from './modules/transactions/routes';
 import { healthRoutes } from './modules/health/routes';
 import { AppError } from './utils/errors';
@@ -45,6 +46,7 @@ export function createApp(): Express {
   api.use('/categories', categoryRoutes());
   api.use('/transactions', transactionRoutes());
   api.use('/budgets', budgetRoutes());
+  api.use('/dashboard', dashboardRoutes());
   app.use('/api/v1', api);
 
   app.use(notFoundHandler);
